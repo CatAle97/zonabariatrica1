@@ -250,6 +250,17 @@ label.lbl { display: block; font-size: 14px; font-weight: 600; margin: 12px 0 5p
 </main>
 
 <script src="/zb-catalogo.js"></script>
+<script src="/zb-agencias.js"></script>
+<script>
+/* Provincia: el cliente elige su agencia Shalom de una lista (01-12-2026) */
+ZBAgencias.montar({
+  raiz: document.getElementById('boxProv').closest('.card'), zona: 'zona',
+  dep: 'departamento', prov: 'provincia', dist: 'distritoProv', dir: 'direccion',
+  manuales: ['label[for="provincia"]', '#provincia', 'label[for="distritoProv"]', '#distritoProv', '#lblDireccion', '#direccion', '#ayudaShalom']
+    .map(s => document.querySelector(s)),
+  claseLabel: 'lbl', claseInput: 'inp'
+});
+</script>
 <script>
 const FUNCION = 'https://pcdjuajibqhhlqcllmgr.supabase.co/functions/v1/izipay';
 const WA = '51961841069';
@@ -459,12 +470,19 @@ function validarPaso2() {
   const v = id => $(id).value.trim();
   const prov = zonaElegida() === 'provincia';
   if (!prov && !v('distrito')) error('distrito', 'Elige tu distrito para calcular el delivery.');
+  /* Si eligió de la lista de agencias, el aviso va en la lista (los campos escritos están escondidos) */
+  const faltaAg = prov && window.ZBAgencias ? ZBAgencias.falta() : null;
+  const enLista = prov && !!document.querySelector('.zb-ag-lista');
   if (prov) {
     if (!v('departamento')) error('departamento', 'Elige tu departamento.');
-    if (!v('provincia')) error('provincia', 'Escribe tu provincia.');
-    if (!v('distritoProv')) error('distritoProv', 'Escribe tu distrito o ciudad.');
+    if (faltaAg) error(faltaAg.id, faltaAg.msg);
+    else if (!enLista) {
+      if (!v('provincia')) error('provincia', 'Escribe tu provincia.');
+      if (!v('distritoProv')) error('distritoProv', 'Escribe tu distrito o ciudad.');
+    }
   }
-  if (!v('direccion')) error('direccion', prov ? 'Escribe la dirección de la agencia Shalom donde recogerás tu pedido.' : 'Escribe tu dirección exacta.');
+  if (enLista && (faltaAg || !v('departamento'))) { /* ya se avisó arriba */ }
+  else if (!v('direccion')) error('direccion', prov ? 'Escribe la dirección de la agencia Shalom donde recogerás tu pedido.' : 'Escribe tu dirección exacta.');
   else if (prov && !pareceDireccionAgencia(v('direccion'))) error('direccion', 'Escribe la dirección de la agencia Shalom (calle y número), no solo tu ciudad.');
   if (!prov && v('ubicacion') && !enlaceMapsValido(v('ubicacion'))) error('ubicacion', 'Ese enlace no es de Google Maps. Pega el enlace de Google Maps o deja el campo vacío.');
   if (!v('nombre')) error('nombre', 'Escribe tu nombre y apellido.');
