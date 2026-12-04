@@ -1027,20 +1027,16 @@ function refrescar(id) {
    respaldo para celulares viejos que no lo soportan. OJO: cada
    foto nueva necesita su .webp al lado del .jpg; si falta, el
    navegador NO vuelve al .jpg y la foto sale en blanco (pasó con
-   Nutranex el 26-10-2026). */
-/* Fotos sin versión .webp al día.
-   Las fotos de producto (cat-*) se renovaron el 16-09-2026 y sus .webp
-   quedaron desactualizados: como el <source> gana sobre el <img>, el
-   navegador mostraría la foto vieja. Hasta que se regeneren los .webp
-   se sirve el .jpg directo, que sí está al día.
-   Los banners de categoría (cat-tile-*) no pasan por aquí: llevan su
-   <picture> escrito a mano en el HTML y su .webp sigue siendo válido. */
-const SIN_WEBP = /\/(cat-|tn-lvl-)/;
+   Nutranex el 26-10-2026). Por eso el onerror: si el .webp no
+   carga, se quita el <source> y el navegador muestra el .jpg.
+   Las fotos nuevas se preparan con herramientas/preparar-foto.html,
+   que entrega el .jpg y el .webp juntos (02-12-2026). */
+const VOLVER_A_JPG = 'onerror="var s=this.previousElementSibling;if(s){s.remove();this.onerror=null}"';
 
 function imagenHTML(src, alt, extra) {
-  const img = '<img src="' + esc(src) + '" alt="' + esc(alt) + '" ' + (extra || "") + '>';
-  if (SIN_WEBP.test(src)) return '<picture>' + img + '</picture>';
-  const webp = src.replace(/.jpg$/, ".webp");
+  const img = '<img src="' + esc(src) + '" alt="' + esc(alt) + '" ' + (extra || "") + ' ' + VOLVER_A_JPG + '>';
+  if (!/\.jpg$/.test(src)) return '<picture>' + img + '</picture>';
+  const webp = src.replace(/\.jpg$/, ".webp");
   return '<picture><source srcset="' + esc(webp) + '" type="image/webp">' + img + '</picture>';
 }
 
