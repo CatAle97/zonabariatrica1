@@ -152,7 +152,8 @@
   ].join('\n');
 
   function barraCompraFicha() {
-    var precio = document.querySelector('.pr-precio-hoy');
+    /* .gp-precio = ficha hecha a mano de Geno ("S/ 180 <small>…</small>") */
+    var precio = document.querySelector('.pr-precio-hoy, .gp-precio');
     var boton = document.querySelector('.pr-acciones .btn-zb-primario');
     if (!precio || !boton) return;
 
@@ -166,7 +167,9 @@
     var p = document.createElement('div');
     p.className = 'zb-barra-precio';
     p.innerHTML = '<small>Precio</small>';
-    p.appendChild(document.createTextNode(precio.textContent.trim()));
+    /* Solo el monto: el primer texto, sin el <small> de la presentación. */
+    p.appendChild(document.createTextNode(
+      (precio.firstChild && precio.firstChild.nodeType === 3 ? precio.firstChild.textContent : precio.textContent).trim()));
     var copia = boton.cloneNode(true);
     copia.removeAttribute('id');
     copia.setAttribute('tabindex', '-1');
