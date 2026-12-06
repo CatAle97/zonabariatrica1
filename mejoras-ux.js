@@ -124,10 +124,81 @@
   }
 
   /* ---------------------------------------------------------
-     4. ARRANQUE
+     4. BARRA DE COMPRA FIJA EN LAS FICHAS /producto/...
+     En celular y tablet (≤900px), cuando el botón "Agregar al
+     carrito" sale de la pantalla, aparece abajo una barra con el
+     precio y el mismo botón (mismo enlace). Solo se activa si la
+     página tiene precio (.pr-precio-hoy) y botón principal
+     (.pr-acciones .btn-zb-primario); en el resto no hace nada.
+     Mientras se ve, el botón de Zoe sube para no quedar tapado.
+     --------------------------------------------------------- */
+  var CSS_BARRA = [
+    '.zb-barra-compra{display:none}',
+    '@media (max-width:900px){',
+    '  .zb-barra-compra{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:996;',
+    '    align-items:center;gap:12px;background:rgba(255,255,255,.97);border-top:1px solid #E5E7EB;',
+    '    padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));',
+    '    transform:translateY(110%);transition:transform .25s ease}',
+    '  .zb-barra-compra.visible{transform:none}',
+    '  .zb-barra-precio{flex:none;font:700 19px/1.1 var(--font,system-ui,sans-serif);color:#111827}',
+    '  .zb-barra-precio small{display:block;font-size:10px;font-weight:500;color:#6B7280;',
+    '    text-transform:uppercase;letter-spacing:.06em}',
+    '  .zb-barra-compra .btn-zb{flex:1;justify-content:center;min-height:48px;margin:0}',
+    '  body.zb-barra-on #zb-fab{bottom:88px!important}',
+    '  body.zb-barra-on #zb-saludo,body.zb-barra-on .zb-fab-tip{display:none!important}',
+    '  body.zb-barra-on{padding-bottom:76px}',
+    '}',
+    '@media (prefers-reduced-motion:reduce){.zb-barra-compra{transition:none}}'
+  ].join('\n');
+
+  function barraCompraFicha() {
+    var precio = document.querySelector('.pr-precio-hoy');
+    var boton = document.querySelector('.pr-acciones .btn-zb-primario');
+    if (!precio || !boton) return;
+
+    var s = document.createElement('style');
+    s.textContent = CSS_BARRA;
+    document.head.appendChild(s);
+
+    var barra = document.createElement('div');
+    barra.className = 'zb-barra-compra';
+    barra.setAttribute('aria-hidden', 'true');
+    var p = document.createElement('div');
+    p.className = 'zb-barra-precio';
+    p.innerHTML = '<small>Precio</small>';
+    p.appendChild(document.createTextNode(precio.textContent.trim()));
+    var copia = boton.cloneNode(true);
+    copia.removeAttribute('id');
+    copia.setAttribute('tabindex', '-1');
+    barra.appendChild(p);
+    barra.appendChild(copia);
+    document.body.appendChild(barra);
+
+    /* Visible solo cuando el botón original ya quedó ARRIBA
+       (el cliente bajó a leer), no antes de llegar a él. */
+    var pendiente = false;
+    function revisar() {
+      pendiente = false;
+      var mostrar = boton.getBoundingClientRect().bottom < 0;
+      barra.classList.toggle('visible', mostrar);
+      document.body.classList.toggle('zb-barra-on', mostrar);
+    }
+    function alMover() {
+      if (pendiente) return;
+      pendiente = true;
+      requestAnimationFrame(revisar);
+    }
+    window.addEventListener('scroll', alMover, { passive: true });
+    window.addEventListener('resize', alMover, { passive: true });
+    revisar();
+  }
+
+  /* ---------------------------------------------------------
+     5. ARRANQUE
      --------------------------------------------------------- */
   function iniciar() {
     inyectarEstilos();
+    barraCompraFicha();
     /* asistente.js crea su botón al cargar; se espera un tic
        para que exista antes de engancharlo. */
     setTimeout(ocultarAsistenteConPaneles, 0);

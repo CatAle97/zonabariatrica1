@@ -3466,6 +3466,15 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 }
 .mp-legal svg { width: 14px; height: 14px; flex: none; margin-top: 2px; }
 
+/* --- Reseña junto al botón de comprar --- */
+.mp-resena {
+  margin: var(--s-4) 0 0; padding: var(--s-3) var(--s-4);
+  background: var(--bg); border: 1px solid var(--border-light); border-radius: var(--r-sm);
+}
+.mp-resena blockquote { margin: 0; font-size: 13px; line-height: 1.55; color: var(--text); }
+.mp-resena figcaption { margin-top: 6px; font-size: 12px; color: var(--text-muted); }
+.mp-resena figcaption strong { color: var(--text); font-weight: 600; }
+
 /* --- Barra de compra fija en móvil --- */
 .mp-barra {
   display: none; position: sticky; bottom: 0; z-index: 6;
@@ -4022,6 +4031,13 @@ section[id], .productos-header { scroll-margin-top: 92px; }
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 .zb-banner-img { max-width: var(--maxw); margin: 0 auto; padding: var(--s-4) var(--gutter) 0; }
+.zb-titular { max-width: var(--maxw); margin: 0 auto; padding: var(--s-5) var(--gutter) 0; }
+.zb-titular h1 {
+  font-family: 'Manrope', var(--font); font-weight: 800; font-size: 28px;
+  line-height: 1.15; letter-spacing: -0.02em; color: var(--text); margin: 0;
+}
+.zb-titular p { margin: 4px 0 0; font-size: 15px; color: var(--text-muted); }
+.zb-titular + .zb-banner-img { padding-top: var(--s-3); }
 .zbb-pista {
   display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
   border-radius: var(--r-lg); scrollbar-width: none;
@@ -4040,6 +4056,9 @@ section[id], .productos-header { scroll-margin-top: 92px; }
 .zbb-punto.activo { width: 22px; border-radius: 4px; background: var(--blue); }
 @media (max-width: 640px) {
   .zb-banner-img { padding-top: var(--s-3); }
+  .zb-titular { padding-top: var(--s-3); }
+  .zb-titular h1 { font-size: 20px; }
+  .zb-titular p { font-size: 13.5px; }
   .zbb-pista { border-radius: var(--r); }
   .zbb-puntos { padding-top: 8px; }
 }
@@ -4851,8 +4870,12 @@ src="https://www.facebook.com/tr?id=1281144750767995&ev=PageView&noscript=1"
        pasan solas cada 6 s y se deslizan con el dedo. Todas en
        proporción 2.4 : 1, en dos tamaños: -1800.jpg y -1000.jpg.
        Para agregar otra: copiar un <button class="zbb-item">.
-       El H1 queda oculto a la vista pero lo sigue leyendo Google. -->
-  <h1 class="zb-oculto">Suplementos bariátricos con envío a todo el Perú</h1>
+       Encima, una línea que dice qué es la tienda (regla de los
+       5 segundos: el banner es una oferta, no explica qué vendemos). -->
+  <div class="zb-titular">
+    <h1>Suplementos para pacientes bariátricos</h1>
+    <p>Proteínas, vitaminas y colágeno · Envíos a todo el Perú</p>
+  </div>
   <div class="zb-banner-img">
     <div class="zbb-pista" id="zbbPista">
       <button type="button" class="zbb-item" onclick="abrirModal('bi7')" aria-label="Ver Gomitas Multivitamínico">
@@ -5314,6 +5337,10 @@ src="https://www.facebook.com/tr?id=1281144750767995&ev=PageView&noscript=1"
             </button>
           </div>
         </div>
+
+        <!-- Una reseña real junto al botón de comprar (la llena
+             pintarResenaModal() con TESTIMONIOS; si no hay, queda vacía) -->
+        <figure class="mp-resena" id="mResena" hidden></figure>
 
         <!-- Envío y pago: datos que el sitio ya publica -->
         <div class="mp-confianza">
@@ -6777,6 +6804,7 @@ function abrirModal(id) {
   if (!p) return;
   currentModalId = id;
   zbMeta('ViewContent', zbMetaProd(p));
+  try { pintarResenaModal(id); } catch (e) {}
 
   document.getElementById('mTitulo').textContent = p.nombre;
   document.getElementById('mImg').src = p.img;
@@ -8059,6 +8087,7 @@ let sliderIdx = 0;
 function sliderGoTo(n) {
   const slides = document.querySelectorAll('.slide');
   const dots = document.querySelectorAll('.slider-dot');
+  if (!slides.length) return;   // el carrusel viejo ya no existe (oct-2026)
   slides[sliderIdx].classList.remove('active');
   if (dots[sliderIdx]) dots[sliderIdx].classList.remove('active');
   sliderIdx = (n + slides.length) % slides.length;
@@ -9397,6 +9426,21 @@ const TESTIMONIOS = [
   { nombre: 'Kelly', ciudad: 'Comas, Lima',
     texto: 'Los conocí por Instagram cuando estaba buscando una opción y me apareció Zona Bariátrica 😅. Lo que más me gustó fue la atención y la rapidez para entregar el producto. Además, me da mucha confianza poder pagar contra entrega. También me parecen buenos y accesibles los precios. Sí recomendaría Zona Bariátrica y seguiría comprando con ellos.' }
 ];
+
+/* Reseña en la ficha de producto, junto al botón de comprar.
+   Rota entre los TESTIMONIOS según el producto, así no se ve
+   siempre la misma. Texto literal, sin recortar. */
+function pintarResenaModal(id) {
+  const caja = document.getElementById('mResena');
+  if (!caja) return;
+  if (!TESTIMONIOS.length) { caja.hidden = true; return; }
+  let n = 0; for (const c of String(id)) n += c.charCodeAt(0);
+  const t = TESTIMONIOS[n % TESTIMONIOS.length];
+  const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  caja.innerHTML = '<blockquote>“' + esc(t.texto) + '”</blockquote>' +
+    '<figcaption><strong>' + esc(t.nombre) + '</strong>' + (t.ciudad ? ' · ' + esc(t.ciudad) : '') + ' · cliente de Zona Bariátrica</figcaption>';
+  caja.hidden = false;
+}
 
 function testimonioHTML(t) {
   const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
