@@ -816,7 +816,8 @@ const IDS_TIENDA = {
   bfBayas:"bf2", bfTropical:"bf1", colageno:"bi10", fibra:"bi9",
   lvlVainilla:"li1", lvlChocolate:"li2", lvlColageno:"li3", lvlFibra:"li4"
 };
-const IDS_OFERTAS = ["oferta1", "oferta2", "oferta3", "oferta4", "oferta5", "oferta6", "oferta7"];
+/* 11-12-2026: oferta6 (Nutranex x2) OCULTA: salió de aquí y de OFERTAS_X2 (van en el mismo orden). */
+const IDS_OFERTAS = ["oferta1", "oferta2", "oferta3", "oferta4", "oferta5", "oferta7"];
 
 /* AGOTADOS (2026-10-22): ids de la tienda sin stock según el CRM (función
    izipay, acción disponibilidad). Se declara AQUÍ arriba a propósito: acciones()
@@ -845,8 +846,9 @@ function agotado(id) { return AGOTADOS.has(IDS_TIENDA[id]); }
 
 /* Qué producto va en cada sección (un mismo producto puede repetirse) */
 const CATALOGO = {
-  proteinas: ["liquidaFresa","liquidaMaracumango","wheyVainilla","wheyChocolate","isolate","geno","genoChocolate","readyNaranja","readyNeutro","nutranex","lvlVainilla","lvlChocolate"],
-  vitaminas: ["multivit","b12","hierro","biotina","bfBayas","bfTropical"],
+  /* 11-12-2026: OCULTOS genoChocolate, nutranex y bfTropical (siguen en P; para volver, agregarlos aquí). */
+  proteinas: ["liquidaFresa","liquidaMaracumango","wheyVainilla","wheyChocolate","isolate","geno","readyNaranja","readyNeutro","lvlVainilla","lvlChocolate"],
+  vitaminas: ["multivit","b12","hierro","biotina","bfBayas"],
   fibraColageno: ["colageno","fibra","lvlColageno","lvlFibra"],
   /* Packs con precio rebajado, dibujados en la sección de Ofertas
      después de las ofertas x2. Vacío a propósito (16-09-2026): los
@@ -873,14 +875,12 @@ const OFERTAS_X2 = [
     foto:"img/oferta-2liquidas.jpg", incluye:"1 fresa + 1 maracumango" },
   { nombre:"2 Proteínas en Polvo", ids:["wheyVainilla","wheyChocolate"], precioPar:520,
     foto:"img/oferta-2whey-limpia.jpg", incluye:"1 vainilla + 1 chocolate" },
-  { nombre:"2 Multivitamínicos Bariatric Fusion", ids:["bfBayas","bfTropical"], precioPar:550,
-    foto:"img/oferta-2multivit-v2.jpg", incluye:"1 bayas mixtas + 1 tropical" },
+  { nombre:"2 Multivitamínicos Bariatric Fusion", ids:["bfBayas"], precioPar:550,
+    foto:"img/oferta-2fusion-bayas.jpg", incluye:"2 frascos bayas mixtas" },
   { nombre:"2 Whey Protein Isolate Nutrifath", ids:["isolate"], precioPar:580,
     foto:"img/oferta-2nutrifath-v2.jpg", incluye:"2 envases de 1 kg, sabor neutro" },
-  { nombre:"2 Geno Deep Care Advance", ids:["geno","genoChocolate"], precioPar:350,
-    foto:"img/oferta-2geno-mixto.jpg", incluye:"2 frascos de 400 g, neutro o chocolate" },
-  { nombre:"2 Nutranex D-Protin", ids:["nutranex"], precioPar:260,
-    foto:"img/oferta-2nutranex.jpg", incluye:"2 latas de 275 g, sabor neutro" },
+  { nombre:"2 Geno Deep Care Advance", ids:["geno"], precioPar:350,
+    foto:"img/oferta-2geno.jpg", incluye:"2 frascos de 400 g, sabor neutro" },
   { nombre:"2 READY-GDC Proteína Líquida", ids:["readyNaranja","readyNeutro"], precioPar:390,
     foto:"img/oferta-2ready.jpg", incluye:"2 botellas de 1 L, naranja o neutro" }
 ];
@@ -919,6 +919,8 @@ let cot = {};
 try { cot = JSON.parse(localStorage.getItem("zb_cotizacion")) || {}; } catch (e) { cot = {}; }
 /* Limpia claves de productos que ya no existen */
 Object.keys(cot).forEach(id => { if (!P[id] || !(cot[id] > 0)) delete cot[id]; });
+/* ...y los que están ocultos (11-12-2026): no están en ninguna sección */
+Object.keys(cot).forEach(id => { if (!Object.values(CATALOGO).some(l => l.includes(id))) delete cot[id]; });
 
 function guardar() { try { localStorage.setItem("zb_cotizacion", JSON.stringify(cot)); } catch (e) {} }
 function unidades() { return Object.values(cot).reduce((a, b) => a + b, 0); }

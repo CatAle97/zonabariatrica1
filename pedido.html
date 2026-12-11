@@ -331,10 +331,12 @@ function cobro() {
   const metodo = metodoElegido();
   const sub = subtotal(), desc = descuentoBN(), base = sub - desc;
   const esProv = zona === 'provincia';
-  const delivery = esProv ? 0 : (tarifas[$('distrito').value] || 0);
-  const traslado = esProv ? reglas.trasladoProvincia : 0;
+  /* Campaña Navidad: delivery o traslado gratis según los packs (zb-catalogo.js). */
+  const camp = reglas.envioCampana ? reglas.envioCampana(carrito) : {};
+  const delivery = esProv || camp.deliveryGratis ? 0 : (tarifas[$('distrito').value] || 0);
+  const traslado = esProv && !camp.trasladoGratis ? reglas.trasladoProvincia : 0;
   const recargo = metodo === 'tarjeta' ? Math.round((base + traslado + delivery) * reglas.recargoTarjeta * 100) / 100 : 0;
-  return { sub, desc, delivery, traslado, recargo, total: Math.round((base + traslado + delivery + recargo) * 100) / 100 };
+  return { sub, desc, delivery, traslado, recargo, deliveryGratis: !!camp.deliveryGratis, total: Math.round((base + traslado + delivery + recargo) * 100) / 100 };
 }
 const zonaElegida = () => (document.querySelector('input[name="zona"]:checked') || {}).value || 'lima';
 const metodoElegido = () => (document.querySelector('input[name="metodo"]:checked') || {}).value || '';
@@ -539,9 +541,9 @@ function pintarResumen() {
   $('c3DescLbl').textContent = reglas.descuentoBN.nombre;
   $('c3Desc').textContent = '-' + soles(c.desc);
   $('c3EnvioLbl').textContent = prov ? 'Envío Shalom' : 'Delivery (' + $('distrito').value + ')';
-  $('c3Envio').textContent = prov ? 'Se paga en agencia' : soles(c.delivery);
+  $('c3Envio').textContent = prov ? 'Se paga en agencia' : (c.deliveryGratis ? 'Gratis' : soles(c.delivery));
   $('c3TrasFila').classList.toggle('oculto', !prov);
-  $('c3Tras').textContent = soles(c.traslado);
+  $('c3Tras').textContent = c.traslado ? soles(c.traslado) : 'Gratis';
   $('c3RecFila').classList.toggle('oculto', !tarjeta);
   $('c3Rec').textContent = 'S/ ' + c.recargo.toFixed(2);
   $('c3Total').textContent = tarjeta ? 'S/ ' + c.total.toFixed(2) : soles(c.total);

@@ -433,6 +433,9 @@ const tn = {
     nota: "Sin saborizante ni colorante. Con colágeno hidrolizado, L-arginina, L-triptófano y glutamina. Sin azúcar, sin grasa, sin gluten y sin lactosa. Los porcentajes de valores diarios están basados en una dieta de 2000 calorías."
   }
 };
+/* Fin de la campaña Navidad: los packs con "hasta" dejan de verse (y de
+   cobrarse) el día siguiente, hora de Lima. */
+const CAMPANA_NAVIDAD_HASTA = "2026-12-31";
 const productos = [
   // OFERTA ESPECIAL
   { id:"oferta1", tipo:"oferta", marcaTipo:"bn",
@@ -466,11 +469,13 @@ const productos = [
     brand:"Bariatric Fusion", eligibleForBnQuantityDiscount:false, cat:"oferta", destacado:true, marca:"Bariatric Fusion",
     nombre:"Pack x2 Multivitamínicos Bariatric Fusion",
     desc:"Llévate 2 envases del multivitamínico completo de Bariatric Fusion. 120 tabletas masticables cada uno: a razón de 1 al día, los dos envases cubren unos 8 meses de suplementación.",
-    incluye:"Multivitamínico Completo — 120 tabletas x2 · Sabores a elección: Bayas mixtas o Tropical",
+    incluye:"Multivitamínico Completo — 120 tabletas x2 · Sabor bayas mixtas",
     tags:["240 tabletas en total","1 al día","Marca americana","Sin gluten"],
     precio:550, precioN:560, ahorro:10,
-    img: "img/oferta-2multivit-v2.jpg",
-    seleccionSabor:[{label:"Multivitamínico 1",sabores:["Bayas mixtas","Tropical"]},{label:"Multivitamínico 2",sabores:["Bayas mixtas","Tropical"]}],
+    img: "img/oferta-2fusion-bayas.jpg",   // 11-12-2026: antes oferta-2multivit-v2.jpg (1 tropical + 1 bayas)
+    /* 11-12-2026: el tropical (bf1) está OCULTO. Para volver a ofrecerlo,
+       agregar "Tropical" a las dos listas y al texto de incluye. */
+    seleccionSabor:[{label:"Multivitamínico 1",sabores:["Bayas mixtas"]},{label:"Multivitamínico 2",sabores:["Bayas mixtas"]}],
     uso:"Vía oral. Adultos: 1 tableta masticable al día. No exceder la dosis recomendada.",
     tn: tn.bf_multivit },
 
@@ -494,12 +499,14 @@ const productos = [
   { id:"oferta5", tipo:"oferta", marcaTipo:"sp",
     brand:"Safie Pharma", eligibleForBnQuantityDiscount:false, cat:"oferta", destacado:true, marca:"Safie Pharma",
     nombre:"Pack x2 GENO DEEP CARE ADVANCE",
-    desc:"Llévate 2 frascos de 400 g de GENO DEEP CARE ADVANCE, proteína isolatada con micronutrientes. Elige cada frasco en sabor neutro o chocolate.",
-    incluye:"GENO DEEP CARE ADVANCE 400 g x2 · Sabores a elección: Neutro o Chocolate",
-    tags:["800 g en total","Whey Isolate","Neutro o chocolate"],
+    desc:"Llévate 2 frascos de 400 g de GENO DEEP CARE ADVANCE, proteína isolatada con micronutrientes, sabor neutro.",
+    incluye:"GENO DEEP CARE ADVANCE 400 g x2 · Sabor neutro",
+    tags:["800 g en total","Whey Isolate","Sabor neutro"],
     precio:350, precioN:360, ahorro:10,
-    img: "img/oferta-2geno-mixto.jpg",
-    seleccionSabor:[{label:"GENO DEEP CARE 1",sabores:["Neutro","Chocolate"]},{label:"GENO DEEP CARE 2",sabores:["Neutro","Chocolate"]}],
+    img: "img/oferta-2geno.jpg",   // 11-12-2026: antes oferta-2geno-mixto.jpg (neutro + chocolate)
+    /* 11-12-2026: el chocolate (sp2) está OCULTO. Para volver a ofrecerlo,
+       agregar "Chocolate" a las dos listas y devolver el texto de incluye/desc/tags. */
+    seleccionSabor:[{label:"GENO DEEP CARE 1",sabores:["Neutro"]},{label:"GENO DEEP CARE 2",sabores:["Neutro"]}],
     uso:"Mezclar 2 cucharadas (20 g) en aproximadamente 200 ml de agua.",
     tn: tn.geno },
 
@@ -520,7 +527,7 @@ const productos = [
 
   /* Oferta por cantidad de Nutranex D-Protin (26-10-2026).
      La unidad cuesta S/135; llevando 2 salen S/260 (ahorro S/10). */
-  { id:"oferta6", tipo:"oferta", marcaTipo:"nx",
+  { id:"oferta6", oculto:true, tipo:"oferta", marcaTipo:"nx",
     brand:"Nutranex", eligibleForBnQuantityDiscount:false, cat:"oferta", destacado:true, marca:"Nutranex",
     nombre:"Pack x2 Nutranex D-Protin",
     desc:"Llévate 2 latas de 275 g de Nutranex D-Protin, proteína en polvo sabor neutro con doble fuente de proteínas: caseinato de calcio y proteína de suero de leche aislada.",
@@ -530,8 +537,109 @@ const productos = [
     img: "img/oferta-2nutranex.jpg",
     uso:"Sigue el modo de preparación indicado en la etiqueta de la lata." },
 
-  // BARI&NUTRITION PACKS
-  { id:"bp1", tipo:"pack", marcaTipo:"bn",
+  /* =========================================================
+     PACKS NAVIDAD 2026 (11-12-2026)
+     ---------------------------------------------------------
+     Precio fijo: NO suman para el descuento B&N ni se cruzan con
+     las ofertas 2x (eligibleForBnQuantityDiscount:false).
+     navidad:"bn"    -> sección "Packs Navidad"
+     navidad:"mixto" -> sección "Packs con otras marcas"
+     envioLimaGratis -> cuenta para el delivery gratis en Lima
+                        (ver envioCampana más abajo)
+     trasladoGratis  -> provincia sin traslado y embalaje
+     hasta           -> desaparecen solos después de esa fecha.
+     Si se agota un componente en el CRM, el pack se oculta solo.
+     ========================================================= */
+  { id:"nv1", navidad:"bn", hasta:CAMPANA_NAVIDAD_HASTA, tipo:"pack", marcaTipo:"bn",
+    brand:"Bari&Nutrition", eligibleForBnQuantityDiscount:false, cat:"pack", marca:"Bari&Nutrition", trasladoGratis:true,
+    nombre:"Pack Inicio",
+    desc:"Para empezar la etapa líquida: 2 proteínas líquidas y fibra soluble.",
+    incluye:"Proteína líquida x2 (sabores a elección) · Fibra soluble x1",
+    tags:["Etapa líquida","20g proteína","Con fibra"],
+    precio:430, precioN:485, ahorro:55,
+    img: "img/navidad-inicio.jpg",
+    seleccionSabor:[{label:"Proteína Líquida 1",sabores:["Maracumango","Fresa"]},{label:"Proteína Líquida 2",sabores:["Maracumango","Fresa"]}],
+    uso:"Consulta las dosis en cada envase.", tn:null },
+  { id:"nv2", navidad:"bn", hasta:CAMPANA_NAVIDAD_HASTA, tipo:"pack", marcaTipo:"bn",
+    brand:"Bari&Nutrition", eligibleForBnQuantityDiscount:false, cat:"pack", marca:"Bari&Nutrition", envioLimaGratis:true, trasladoGratis:true,
+    nombre:"Pack Recuperación",
+    desc:"Proteína en polvo, multivitamínico y colágeno para tu recuperación.",
+    incluye:"Proteína en polvo x1 (sabor a elección) · Gomitas multivitamínicas x1 · Colágeno hidrolizado x1",
+    tags:["30g proteína","Vitaminas","Colágeno"],
+    precio:540, precioN:580, ahorro:40,
+    img: "img/navidad-recuperacion.jpg",
+    seleccionSabor:[{label:"Proteína en Polvo",sabores:["Vainilla","Chocolate"]}],
+    uso:"Consulta las dosis en cada envase.", tn:null },
+  { id:"nv3", navidad:"bn", hasta:CAMPANA_NAVIDAD_HASTA, tipo:"pack", marcaTipo:"bn",
+    brand:"Bari&Nutrition", eligibleForBnQuantityDiscount:false, cat:"pack", marca:"Bari&Nutrition", trasladoGratis:true,
+    nombre:"Pack Cabello",
+    desc:"Biotina, multivitamínico y colágeno para cabello, piel y uñas.",
+    incluye:"Gomitas biotina x1 · Gomitas multivitamínicas x1 · Colágeno hidrolizado x1",
+    tags:["Biotina","Vitaminas","Colágeno"],
+    precio:410, precioN:450, ahorro:40,
+    img: "img/navidad-cabello.jpg",
+    uso:"Consulta las dosis en cada envase.", tn:null },
+  { id:"nv4", navidad:"bn", hasta:CAMPANA_NAVIDAD_HASTA, tipo:"pack", marcaTipo:"bn",
+    brand:"Bari&Nutrition", eligibleForBnQuantityDiscount:false, cat:"pack", marca:"Bari&Nutrition", envioLimaGratis:true, trasladoGratis:true,
+    nombre:"Pack Vitalidad",
+    desc:"Proteína en polvo con hierro y B12 para tu energía diaria.",
+    incluye:"Proteína en polvo x1 (sabor a elección) · Gomitas hierro + vit C x1 · Gomitas B12 + ácido fólico x1",
+    tags:["30g proteína","Hierro","B12"],
+    precio:500, precioN:580, ahorro:80,
+    img: "img/navidad-vitalidad.jpg",
+    seleccionSabor:[{label:"Proteína en Polvo",sabores:["Vainilla","Chocolate"]}],
+    uso:"Consulta las dosis en cada envase.", tn:null },
+  { id:"nv5", navidad:"bn", hasta:CAMPANA_NAVIDAD_HASTA, tipo:"pack", marcaTipo:"bn",
+    brand:"Bari&Nutrition", eligibleForBnQuantityDiscount:false, cat:"pack", marca:"Bari&Nutrition", envioLimaGratis:true, trasladoGratis:true,
+    nombre:"Pack Completo",
+    desc:"La suplementación completa: proteína, vitaminas, biotina, colágeno y fibra.",
+    incluye:"Proteína en polvo x1 (sabor a elección) · Gomitas multivitamínicas x1 · Gomitas biotina x1 · Colágeno hidrolizado x1 · Fibra soluble x1",
+    tags:["Proteína","Vitaminas","Colágeno","Fibra"],
+    precio:760, precioN:815, ahorro:55,
+    img: "img/navidad-completo.jpg",
+    seleccionSabor:[{label:"Proteína en Polvo",sabores:["Vainilla","Chocolate"]}],
+    uso:"Consulta las dosis en cada envase.", tn:null },
+  { id:"nv6", navidad:"mixto", hasta:CAMPANA_NAVIDAD_HASTA, tipo:"pack", marcaTipo:"mix",
+    brand:"Bariatric Fusion + Bari&Nutrition", eligibleForBnQuantityDiscount:false, cat:"pack", marca:"Bariatric Fusion + Bari&Nutrition", envioLimaGratis:true, trasladoGratis:true,
+    nombre:"Pack Fusion Power",
+    desc:"Multivitamínico Bariatric Fusion con proteína en polvo y colágeno B&N.",
+    incluye:"Multivitamínico Bariatric Fusion bayas mixtas x1 · Proteína en polvo B&N x1 (sabor a elección) · Colágeno hidrolizado B&N x1",
+    tags:["Multivitamínico","30g proteína","Colágeno"],
+    precio:665, precioN:710, ahorro:45,
+    img: "img/navidad-fusion-power.jpg",
+    seleccionSabor:[{label:"Proteína en Polvo",sabores:["Vainilla","Chocolate"]}],
+    uso:"Consulta las dosis en cada envase.", tn:null },
+  { id:"nv7", navidad:"mixto", hasta:CAMPANA_NAVIDAD_HASTA, tipo:"pack", marcaTipo:"mix",
+    brand:"Safie Pharma + Bari&Nutrition", eligibleForBnQuantityDiscount:false, cat:"pack", marca:"Safie Pharma + Bari&Nutrition",
+    nombre:"Pack Doble Inicio",
+    desc:"Dos proteínas líquidas de marcas distintas y fibra soluble.",
+    incluye:"READY-GDC proteína líquida 1 L x1 (neutro o naranja) · Proteína líquida B&N x1 (sabor a elección) · Fibra soluble B&N x1",
+    tags:["Etapa líquida","20g proteína","Con fibra"],
+    precio:460, precioN:484, ahorro:24,
+    img: "img/navidad-doble-inicio.jpg",
+    seleccionSabor:[{label:"READY-GDC",sabores:["Neutro","Naranja"]},{label:"Proteína Líquida B&N",sabores:["Maracumango","Fresa"]}],
+    uso:"Consulta las dosis en cada envase.", tn:null },
+  { id:"nv8", navidad:"mixto", hasta:CAMPANA_NAVIDAD_HASTA, tipo:"pack", marcaTipo:"mix",
+    brand:"Nutrifath + Bari&Nutrition", eligibleForBnQuantityDiscount:false, cat:"pack", marca:"Nutrifath + Bari&Nutrition", trasladoGratis:true,
+    nombre:"Pack Neutra Plus",
+    desc:"Proteína aislada sabor neutro con multivitamínico y B12.",
+    incluye:"Whey Protein Isolate Nutrifath 1000g x1 · Gomitas multivitamínicas B&N x1 · Gomitas B12 + ácido fólico B&N x1",
+    tags:["Sabor neutro","Vitaminas","B12"],
+    precio:550, precioN:595, ahorro:45,
+    img: "img/navidad-neutra-plus.jpg",
+    uso:"Consulta las dosis en cada envase.", tn:null },
+  { id:"nv9", navidad:"mixto", hasta:CAMPANA_NAVIDAD_HASTA, tipo:"pack", marcaTipo:"mix",
+    brand:"Safie Pharma + Bari&Nutrition", eligibleForBnQuantityDiscount:false, cat:"pack", marca:"Safie Pharma + Bari&Nutrition", trasladoGratis:true,
+    nombre:"Pack Cabello Pro",
+    desc:"Proteína GENO DEEP CARE neutra con biotina y colágeno.",
+    incluye:"GENO DEEP CARE ADVANCE 400 g neutro x1 · Gomitas biotina B&N x1 · Colágeno hidrolizado B&N x1",
+    tags:["Proteína","Biotina","Colágeno"],
+    precio:435, precioN:480, ahorro:45,
+    img: "img/navidad-cabello-pro.jpg",
+    uso:"Consulta las dosis en cada envase.", tn:null },
+
+  // BARI&NUTRITION PACKS (OCULTOS desde el 11-12-2026)
+  { id:"bp1", oculto:true, tipo:"pack", marcaTipo:"bn",
     brand:"B&N", eligibleForBnQuantityDiscount:false, cat:"pack", marca:"Bari&Nutrition",
     nombre:"Pack Proteína Líquida",
     desc:"Combinación ideal para la etapa de transición líquida.",
@@ -542,7 +650,7 @@ const productos = [
     seleccionSabor:[{label:"Proteína Líquida 1",sabores:["Maracumango","Fresa"]},{label:"Proteína Líquida 2",sabores:["Maracumango","Fresa"]}],
     uso:"Consulta las dosis en cada envase.", tn:null },
 
-  { id:"bp2", tipo:"pack", marcaTipo:"bn",
+  { id:"bp2", oculto:true, tipo:"pack", marcaTipo:"bn",
     brand:"B&N", eligibleForBnQuantityDiscount:false, cat:"pack", marca:"Bari&Nutrition",
     nombre:"Pack Proteína en Polvo + Vitaminas",
     desc:"Ideal cuando ya puedes consumir proteína en polvo. Cubre vitaminas y minerales esenciales.",
@@ -553,7 +661,7 @@ const productos = [
     seleccionSabor:[{label:"Proteína en Polvo (Whey)",sabores:["Vainilla","Chocolate"]}],
     uso:"Sigue el modo de uso de cada envase.", tn:null },
 
-  { id:"bp3", tipo:"pack", marcaTipo:"bn",
+  { id:"bp3", oculto:true, tipo:"pack", marcaTipo:"bn",
     brand:"B&N", eligibleForBnQuantityDiscount:false, cat:"pack", marca:"Bari&Nutrition",
     nombre:"Pack Energía y Cabello",
     desc:"Para quienes experimentan pérdida de cabello y quieren reforzar biotina y hierro.",
@@ -563,7 +671,7 @@ const productos = [
     img: "img/bn-pack-energia-cabello.jpg",
     uso:"Sigue el modo de uso de cada envase.", tn:null },
 
-  { id:"bp4", tipo:"pack", marcaTipo:"bn",
+  { id:"bp4", oculto:true, tipo:"pack", marcaTipo:"bn",
     brand:"B&N", eligibleForBnQuantityDiscount:false, cat:"pack", destacado:true, marca:"Bari&Nutrition",
     nombre:"Pack Suplementación Completa",
     desc:"El pack más completo de Bari&Nutrition. Cubre proteína líquida, proteína en polvo, vitaminas, hierro, biotina y fibra.",
@@ -575,7 +683,7 @@ const productos = [
     uso:"Sigue el modo de uso de cada envase.", tn:null },
 
   // LVL DRINK PACKS
-  { id:"lp1", tipo:"pack", marcaTipo:"lvl",
+  { id:"lp1", oculto:true, tipo:"pack", marcaTipo:"lvl",
     brand:"LVL Drink", eligibleForBnQuantityDiscount:false, cat:"pack", destacado:true, marca:"LVL Drink",
     nombre:"Pack Completo LVL",
     desc:"El pack más completo de LVL Drink. Proteína, colágeno y fibra en un solo pedido.",
@@ -586,7 +694,7 @@ const productos = [
     seleccionSabor:[{label:"Proteína en Polvo HIGH ISO",sabores:["Vainilla","Chocolate"]}],
     uso:"Consulta las dosis individuales en cada envase.", tn:null },
 
-  { id:"lp2", tipo:"pack", marcaTipo:"lvl",
+  { id:"lp2", oculto:true, tipo:"pack", marcaTipo:"lvl",
     brand:"LVL Drink", eligibleForBnQuantityDiscount:false, cat:"pack", marca:"LVL Drink",
     nombre:"Pack Proteína + Colágeno",
     desc:"Proteína en Polvo HIGH ISO + Colágeno Hidrolizado SKINFINITY.",
@@ -597,7 +705,7 @@ const productos = [
     seleccionSabor:[{label:"Proteína en Polvo HIGH ISO",sabores:["Vainilla","Chocolate"]}],
     uso:"Consulta las dosis individuales en cada envase.", tn:null },
 
-  { id:"lp3", tipo:"pack", marcaTipo:"lvl",
+  { id:"lp3", oculto:true, tipo:"pack", marcaTipo:"lvl",
     brand:"LVL Drink", eligibleForBnQuantityDiscount:false, cat:"pack", marca:"LVL Drink",
     nombre:"Pack Proteína + Fibra",
     desc:"Proteína en Polvo HIGH ISO + Fibra Manzana Verde.",
@@ -608,7 +716,7 @@ const productos = [
     seleccionSabor:[{label:"Proteína en Polvo HIGH ISO",sabores:["Vainilla","Chocolate"]}],
     uso:"Consulta las dosis individuales en cada envase.", tn:null },
 
-  { id:"lp4", tipo:"pack", marcaTipo:"lvl",
+  { id:"lp4", oculto:true, tipo:"pack", marcaTipo:"lvl",
     brand:"LVL Drink", eligibleForBnQuantityDiscount:false, cat:"pack", marca:"LVL Drink",
     nombre:"Pack Colágeno + Fibra",
     desc:"Colágeno Hidrolizado SKINFINITY + Fibra Manzana Verde.",
@@ -618,7 +726,7 @@ const productos = [
     img: LVL+"pack-colageno-fibra.jpg",
     uso:"Consulta las dosis individuales en cada envase.", tn:null },
 
-  { id:"lp5", tipo:"pack", marcaTipo:"lvl",
+  { id:"lp5", oculto:true, tipo:"pack", marcaTipo:"lvl",
     brand:"LVL Drink", eligibleForBnQuantityDiscount:false, cat:"pack", marca:"LVL Drink",
     nombre:"Pack Doble Fibra",
     desc:"Dos potes de Fibra Manzana Verde. Ideal para el cuidado intestinal.",
@@ -628,7 +736,7 @@ const productos = [
     img: LVL+"pack-doble-fibra.jpg",
     uso:"Disolver 1 scoop (10g) en 250ml de agua al día.", tn:null },
 
-  { id:"lp6", tipo:"pack", marcaTipo:"lvl",
+  { id:"lp6", oculto:true, tipo:"pack", marcaTipo:"lvl",
     brand:"LVL Drink", eligibleForBnQuantityDiscount:false, cat:"pack", marca:"LVL Drink",
     nombre:"Pack Doble Colágeno",
     desc:"Dos potes de Colágeno Hidrolizado SKINFINITY.",
@@ -638,7 +746,7 @@ const productos = [
     img: LVL+"pack-doble-colageno.jpg",
     uso:"Disolver 1 scoop (12g) en 250ml de agua al día.", tn:null },
 
-  { id:"lp7", tipo:"pack", marcaTipo:"lvl",
+  { id:"lp7", oculto:true, tipo:"pack", marcaTipo:"lvl",
     brand:"LVL Drink", eligibleForBnQuantityDiscount:false, cat:"pack", marca:"LVL Drink",
     nombre:"Pack 2 Proteínas",
     desc:"Proteína Chocolate + Proteína Vainilla. Ambos sabores para variar.",
@@ -654,7 +762,7 @@ const productos = [
      traen seleccionSabor, así que la versión vainilla de esos packs
      se pide desde ahí mismo y no hace falta duplicarlos. Lo que sí
      faltaba: los dos del MISMO sabor por duplicado y el Pack Mini. */
-  { id:"lp8", tipo:"pack", marcaTipo:"lvl",
+  { id:"lp8", oculto:true, tipo:"pack", marcaTipo:"lvl",
     brand:"LVL Drink", eligibleForBnQuantityDiscount:false, cat:"pack", marca:"LVL Drink",
     nombre:"Pack Doble Proteína Chocolate",
     desc:"Dos envases de Proteína en Polvo HIGH ISO sabor chocolate, 1kg cada uno.",
@@ -664,7 +772,7 @@ const productos = [
     img: LVL+"pack-doble-choco.jpg",
     uso:"Disolver 1 scoop (40g) en 250ml de agua al día.", tn: tn.lvl_pro },
 
-  { id:"lp9", tipo:"pack", marcaTipo:"lvl",
+  { id:"lp9", oculto:true, tipo:"pack", marcaTipo:"lvl",
     brand:"LVL Drink", eligibleForBnQuantityDiscount:false, cat:"pack", marca:"LVL Drink",
     nombre:"Pack Doble Proteína Vainilla",
     desc:"Dos envases de Proteína en Polvo HIGH ISO sabor vainilla, 1kg cada uno.",
@@ -676,7 +784,7 @@ const productos = [
 
   /* El único cuyo precioN viene del fabricante: es un muestrario de
      presentaciones chicas y no hay un equivalente suelto que sumar. */
-  { id:"lp11", tipo:"pack", marcaTipo:"lvl",
+  { id:"lp11", oculto:true, tipo:"pack", marcaTipo:"lvl",
     brand:"LVL Drink", eligibleForBnQuantityDiscount:false, cat:"pack", marca:"LVL Drink",
     nombre:"Pack Mini LVL",
     desc:"Presentaciones mini de los suplementos LVL, para probar los sabores antes de decidirse por el envase grande. Sin azúcar añadida, endulzados con stevia.",
@@ -870,7 +978,7 @@ const productos = [
 
      La tabla nutricional (tn.bf_multivit) es la misma para los
      dos: cambia el sabor, no la fórmula. */
-  { id:"bf1", tipo:"bf", marcaTipo:"bf",
+  { id:"bf1", oculto:true, tipo:"bf", marcaTipo:"bf",
     brand:"Bariatric Fusion", eligibleForBnQuantityDiscount:false, cat:"vitaminas", subcat:"multivit", formato:"tabletas", marca:"Bariatric Fusion",
     nombre:"Multivitamínico Completo Tropical — 120 tabletas",
     desc:"Multivitamínico completo en tabletas masticables, sabor tropical. Envase de 120 tabletas de Bariatric Fusion, marca estadounidense especializada en pacientes bariátricos. Una tableta al día cubre el perfil completo de vitaminas y minerales.",
@@ -926,7 +1034,7 @@ const productos = [
   /* Alta del 29-10-2026: GENO DEEP CARE ADVANCE sabor chocolate. En el CRM
      es GEN-P-CH. Su etiqueta es distinta a la del neutro (porción de 40 g,
      10 porciones). El pack x2 (oferta5) sigue siendo solo del neutro. */
-  { id:"sp2", tipo:"sp", marcaTipo:"sp",
+  { id:"sp2", oculto:true, tipo:"sp", marcaTipo:"sp",
     brand:"Safie Pharma", eligibleForBnQuantityDiscount:false, cat:"proteina", subcat:"polvo", destacado:true, marca:"Safie Pharma",
     nombre:"GENO DEEP CARE ADVANCE – Proteína Bariátrica 400 g — Sabor Chocolate",
     desc:"Proteína isolatada con micronutrientes, sabor chocolate endulzado con stevia: 39.5 g de proteína por porción de 40 g. Sin azúcar, sin lactosa y sin gluten. Complementa la alimentación de personas con mayor requerimiento proteico, incluyendo pacientes bariátricos.",
@@ -968,7 +1076,7 @@ const productos = [
      descuento por cantidad de B&N — su oferta por cantidad es
      el pack x2 (oferta6). Falta la tabla nutricional (foto de
      la parte de atrás de la lata) para completar uso y tn. */
-  { id:"nx1", tipo:"nx", marcaTipo:"nx",
+  { id:"nx1", oculto:true, tipo:"nx", marcaTipo:"nx",
     brand:"Nutranex", eligibleForBnQuantityDiscount:false, cat:"proteina", subcat:"polvo", destacado:true, marca:"Nutranex",
     nombre:"Nutranex D-Protin 275 g — Sabor Neutro",
     desc:"Proteína en polvo con doble fuente de proteínas: caseinato de calcio y proteína de suero de leche aislada, con 18 aminoácidos y antioxidante. Sabor neutro, libre de gluten, azúcar y grasas, y sin preservantes.",
@@ -978,6 +1086,40 @@ const productos = [
     galeria: [NX+"dprotin-frente.jpg"],
     uso:"Sigue el modo de preparación indicado en la etiqueta de la lata." }
 ];
+
+/* =========================================================
+   OCULTOS Y FIN DE CAMPAÑA (11-12-2026)
+   ---------------------------------------------------------
+   Un producto con "oculto:true" sigue escrito arriba (no se
+   borra) pero se saca de la lista: no se ve en la tienda, ni en
+   /catalogo, ni Zoe lo ofrece, y el cobro con tarjeta lo rechaza.
+   Para volver a mostrarlo basta con quitarle "oculto:true".
+   Lo mismo con los packs de campaña pasada su fecha "hasta".
+   ========================================================= */
+const HOY_LIMA = new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10);
+for (let i = productos.length - 1; i >= 0; i--) {
+  const p = productos[i];
+  if (p.oculto || (p.hasta && HOY_LIMA > p.hasta)) productos.splice(i, 1);
+}
+
+/* ENVÍO DE LA CAMPAÑA NAVIDAD — la usan la tienda, /pedido y el
+   cobro con tarjeta (función izipay), así cobran lo mismo.
+   - Lima: delivery S/0 si el carrito tiene SOLO packs con
+     envioLimaGratis (Recuperación, Vitalidad, Completo, Fusion
+     Power) y suma más de S/500.
+   - Provincia: traslado y embalaje S/0 si hay al menos un pack
+     con trasladoGratis (todos menos Doble Inicio).
+   items = [{ id, qty }] */
+function envioCampana(items) {
+  const lista = (items || []).map(i => ({ p: productos.find(x => x.id === i.id), qty: Number(i.qty) || 0 }))
+    .filter(x => x.p && x.qty > 0);
+  if (!lista.length) return { deliveryGratis: false, trasladoGratis: false };
+  const total = lista.reduce((s, x) => s + x.p.precio * x.qty, 0);
+  return {
+    deliveryGratis: lista.every(x => x.p.envioLimaGratis) && total > 500,
+    trasladoGratis: lista.some(x => x.p.trasladoGratis)
+  };
+}
 
 /* =========================================================
    REGLAS COMERCIALES POR PRODUCTO
@@ -1086,6 +1228,7 @@ const reglasCobro = {
     tramos: [ { min: 4, desc: 40 }, { min: 3, desc: 25 }, { min: 2, desc: 15 } ]
   },
   trasladoProvincia: 10,   // traslado y embalaje a agencia Shalom
+  envioCampana,            // envío gratis de la campaña Navidad (ver arriba)
   recargoTarjeta: 0.04     // 4% sobre productos + envío
 };
 

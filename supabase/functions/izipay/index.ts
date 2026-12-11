@@ -95,11 +95,14 @@ async function calcularMonto(items: any[], zona: string, distrito: string, metod
   });
   const tramo = reglasCobro.descuentoBN.tramos.find((t: any) => unidadesBN >= t.min);
   const descuento = tramo ? tramo.desc : 0;
+  // Campaña Navidad (11-12-2026): delivery/traslado gratis según los packs (zb-catalogo.js).
+  const camp = typeof reglasCobro.envioCampana === "function" ? reglasCobro.envioCampana(items) : {};
   let envio: number;
-  if (zona === "provincia") envio = reglasCobro.trasladoProvincia;
+  if (zona === "provincia") envio = camp.trasladoGratis ? 0 : reglasCobro.trasladoProvincia;
   else {
     envio = tarifasDeliveryLima[distrito];
     if (typeof envio !== "number") throw new Error("Elige un distrito de Lima válido.");
+    if (camp.deliveryGratis) envio = 0;
   }
   const base = subtotal - descuento + envio;
   const recargo = metodo === "tarjeta" ? r2(base * reglasCobro.recargoTarjeta) : 0;

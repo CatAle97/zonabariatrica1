@@ -78,7 +78,7 @@
     {
       intent: 'proteina_polvo',
       keywords: ['proteina en polvo', 'whey', 'polvo', 'scoop', 'batido', 'proteina de polvo', 'high iso'],
-      response: 'En proteína en polvo tienes <b>cinco marcas</b>:<br><br>' +
+      response: 'En proteína en polvo tienes <b>cuatro marcas</b>:<br><br>' +
                 '💪 <b>Whey Protein — Bari &amp; Nutrition</b> · 1.5 kg<br>' +
                 '30 g de proteína por servicio, con biotina. Vainilla o Chocolate.<br><br>' +
                 '💪 <b>HIGH ISO — LVL Drink</b> · 1 kg<br>' +
@@ -86,14 +86,12 @@
                 '💪 <b>Whey Protein Isolate — Nutrifath</b> · 1 kg<br>' +
                 '23 g de proteína por porción de 25 g, con vitaminas y minerales. Sabor neutro.<br><br>' +
                 '💪 <b>GENO DEEP CARE ADVANCE — Safie Pharma</b> · 400 g<br>' +
-                'Whey isolate con micronutrientes; la neutra lleva además colágeno hidrolizado. Neutro o Chocolate.<br><br>' +
-                '💪 <b>D-Protin — Nutranex</b> · 275 g<br>' +
-                'Doble fuente de proteína (caseinato de calcio y suero aislado), sin azúcar ni grasas. Sabor neutro.<br><br>' +
+                'Whey isolate con micronutrientes y colágeno hidrolizado. Sabor neutro.<br><br>' +
                 'Las de <b>sabor neutro</b> se mezclan con agua o con lo que ya preparas sin cambiarle el gusto, ' +
                 'una buena opción si los sabores dulces te cansan. Abajo tienes los precios del día.',
       followUp: '¿Quieres que te ayude a elegir según tu etapa?',
       familia: 'proteina_polvo',
-      productos: ['bi1', 'li1', 'nf1', 'sp1', 'nx1'],
+      productos: ['bi1', 'li1', 'nf1', 'sp1'],   // 11-12-2026: nx1 oculto
       aviso: true
     },
     {
@@ -113,10 +111,10 @@
                 '🍬 <b>Gomitas — Bari &amp; Nutrition</b>, más fáciles de tomar que las cápsulas:<br>' +
                 '🟢 Multivitamínico · 🟡 Biotina 10.000 mcg<br>🟠 Hierro + Vitamina C · 🔵 B12 + Ácido fólico<br><br>' +
                 '💊 <b>Multivitamínico Completo — Bariatric Fusion</b>, marca estadounidense especializada en pacientes bariátricos. ' +
-                'Tabletas masticables (120 por envase), sabor Tropical o Bayas mixtas.<br><br>' +
+                'Tabletas masticables (120 por envase), sabor Bayas mixtas.<br><br>' +
                 'Abajo tienes los precios del día.',
       familia: 'vitaminas',
-      productos: ['bi7', 'bi5', 'bi6', 'bi8', 'bf1', 'bf2'],
+      productos: ['bi7', 'bi5', 'bi6', 'bi8', 'bf2'],   // 11-12-2026: bf1 oculto
       aviso: true
     },
     {
@@ -158,7 +156,7 @@
       intent: 'promociones',
       keywords: ['promocion', 'promo', 'oferta', 'descuento', 'rebaja', 'packs', 'combo'],
       dinamico: 'promociones',
-      response: 'Sí, tenemos <b>packs</b> con mejor precio que comprando por separado, y ofertas por llevar 2 unidades. ' +
+      response: 'Sí, tenemos <b>packs</b> con precio especial y ofertas por llevar 2 unidades. ' +
                 'Los ves todos en la sección de ofertas y packs de la tienda.',
       followUp: '¿Quieres ver los packs completos?'
     },
@@ -299,9 +297,8 @@
                 '<b>READY-GDC (líquida)</b> — Naranja y Neutro.<br>' +
                 '<b>Whey B&amp;N</b> — Vainilla y Chocolate.<br>' +
                 '<b>HIGH ISO LVL</b> — Vainilla y Chocolate.<br>' +
-                '<b>GENO DEEP CARE</b> — Neutro y Chocolate.<br>' +
-                '<b>Nutrifath</b> y <b>Nutranex D-Protin</b> — Neutro.<br>' +
-                '<b>Multivitamínico Bariatric Fusion</b> — Tropical y Bayas mixtas.<br><br>' +
+                '<b>GENO DEEP CARE</b> y <b>Nutrifath</b> — Neutro.<br>' +
+                '<b>Multivitamínico Bariatric Fusion</b> — Bayas mixtas.<br><br>' +
                 'El sabor se elige al agregar el producto al carrito.'
     },
     {

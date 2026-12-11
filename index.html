@@ -6345,6 +6345,10 @@ function renderizar(f, sub) {
   const packs_bn  = productos.filter(p => p.tipo === 'pack' && p.marcaTipo === 'bn');
   const packs_lvl = productos.filter(p => p.tipo === 'pack' && p.marcaTipo === 'lvl');
   const allPacks  = productos.filter(p => p.tipo === 'pack');
+  /* Campaña Navidad (11-12-2026): dos secciones de packs. */
+  const packsNavidad = productos.filter(p => p.navidad === 'bn');
+  const packsMixtos  = productos.filter(p => p.navidad === 'mixto');
+  const packsOtros   = allPacks.filter(p => !p.navidad);
   const ind_bn    = productos.filter(p => p.tipo !== 'pack' && p.marcaTipo === 'bn');
   const ind_lvl   = productos.filter(p => p.tipo !== 'pack' && p.marcaTipo === 'lvl');
 
@@ -6361,13 +6365,15 @@ function renderizar(f, sub) {
         document.getElementById('productos-section').classList.add('modo-inicio');
         const lista = INICIO_DESTACADOS.map(id => productos.find(p => p.id === id)).filter(Boolean);
         html += sec('', lista);
+        html += carouselSec('Packs Navidad', packsNavidad, 'inicio-navidad', true);
+        html += carouselSec('Packs con otras marcas', packsMixtos, 'inicio-mixtos', true);
         /* Debajo de los más vendidos, el resto por categoría en filas
            deslizables, en el orden que pidió Roberto (23-10-2026). */
         const fila = (tit, lista, key) => carouselSec(tit, lista.filter(p => !esAgotado(p)).concat(lista.filter(esAgotado)), key, true);
         html += fila('Ofertas', productos.filter(p => p.cat === 'oferta'), 'inicio-ofertas');
         html += fila('Proteínas', productos.filter(p => p.cat === 'proteina' && p.tipo !== 'pack'), 'inicio-prot');
         html += fila('Vitaminas', productos.filter(p => p.cat === 'vitaminas'), 'inicio-vit');
-        html += fila('Packs', allPacks, 'inicio-packs');
+        html += fila('Packs', packsOtros, 'inicio-packs');
         html += fila('Fibra y Colágeno', productos.filter(p => p.cat === 'colageno' && p.tipo !== 'pack'), 'inicio-col');
         html += `<div class="ver-todo-wrap"><button class="ver-todo-btn" type="button" onclick="verCatalogoCompleto()">Ver todos los suplementos (${productos.length})</button></div>`;
         break;
@@ -6376,7 +6382,9 @@ function renderizar(f, sub) {
       html += carouselSec(__('sec_proteinas'), productos.filter(p => p.cat === 'proteina' && p.tipo !== 'pack'), 'todos-prot');
       html += carouselSec(__('sec_vitaminas'), productos.filter(p => p.cat === 'vitaminas'), 'todos-vit');
       html += carouselSec(__('sec_colageno'), productos.filter(p => p.cat === 'colageno' && p.tipo !== 'pack'), 'todos-col');
-      html += carouselSec(__('sec_packs'), allPacks, 'todos-packs');
+      html += carouselSec('Packs Navidad', packsNavidad, 'todos-navidad');
+      html += carouselSec('Packs con otras marcas', packsMixtos, 'todos-mixtos');
+      html += carouselSec(__('sec_packs'), packsOtros, 'todos-packs');
       break;
 
     case 'oferta': {
@@ -6390,7 +6398,13 @@ function renderizar(f, sub) {
       titulo = __('tit_packs');
       const ofertasBase = productos.filter(p => p.tipo === 'pack');
       const ofertasFilt = ofertaMarca === 'todas' ? ofertasBase : ofertasBase.filter(p => p.marcaTipo === ofertaMarca);
-      html += sec('', ofertasFilt);
+      if (ofertaMarca === 'todas') {
+        html += sec('Packs Navidad', packsNavidad);
+        html += sec('Packs con otras marcas', packsMixtos);
+        html += sec('', packsOtros);
+      } else {
+        html += sec('', ofertasFilt);
+      }
       break;
     }
 
@@ -6762,6 +6776,8 @@ function consultarPrecio(id, e) {
 }
 
 function cardHTML(p) {
+  /* Pack Navidad con un componente agotado en el CRM: no se muestra. */
+  if (p.navidad && esAgotado(p)) return '';
   const pack = p.tipo === 'pack';
   const oferta = p.tipo === 'oferta';
   const consultar = sinPrecio(p);
@@ -7575,10 +7591,12 @@ function calcularCobro(metodo, zona, distrito) {
   const descBN = calcularDescuentoBN();
   const base = sub - descBN;
   const esProv = zona === 'provincia';
-  const delivery = esProv ? 0 : (tarifasDeliveryLima[distrito] || 0);
-  const traslado = esProv ? reglasCobro.trasladoProvincia : 0;
+  /* Campaña Navidad: delivery o traslado gratis según los packs (zb-catalogo.js). */
+  const camp = reglasCobro.envioCampana ? reglasCobro.envioCampana(carrito) : {};
+  const delivery = esProv || camp.deliveryGratis ? 0 : (tarifasDeliveryLima[distrito] || 0);
+  const traslado = esProv && !camp.trasladoGratis ? reglasCobro.trasladoProvincia : 0;
   const recargo = metodo === 'tarjeta' ? Math.round((base + traslado + delivery) * reglasCobro.recargoTarjeta * 100) / 100 : 0;
-  return { sub, descBN, base, delivery, traslado, recargo, total: Math.round((base + traslado + delivery + recargo) * 100) / 100 };
+  return { sub, descBN, base, delivery, traslado, recargo, deliveryGratis: !!camp.deliveryGratis, trasladoGratis: !!camp.trasladoGratis, total: Math.round((base + traslado + delivery + recargo) * 100) / 100 };
 }
 
 function actualizarTotalForm() {
@@ -7595,7 +7613,13 @@ function actualizarTotalForm() {
   const esTarjeta = metodo === 'tarjeta';
   const envioVal = document.getElementById('formEnvioVal');
   document.getElementById('formEnvioLabel').textContent = esProv ? 'Envío Shalom' : 'Delivery';
-  if (envioVal) envioVal.textContent = esProv ? 'Se paga en agencia' : (distrito ? 'S/ ' + cobro.delivery.toFixed(2) : 'Elige tu distrito');
+  if (envioVal) envioVal.textContent = esProv ? 'Se paga en agencia' : (cobro.deliveryGratis ? 'Gratis' : (distrito ? 'S/ ' + cobro.delivery.toFixed(2) : 'Elige tu distrito'));
+  const filaTraslado = document.getElementById('formTrasladoFila');
+  if (filaTraslado) filaTraslado.lastElementChild.textContent = cobro.trasladoGratis ? 'Gratis' : 'S/ ' + reglasCobro.trasladoProvincia.toFixed(2);
+  const avisoTraslado = document.getElementById('avisoTraslado');
+  if (avisoTraslado) avisoTraslado.innerHTML = cobro.trasladoGratis
+    ? '📦 Tu pack incluye el traslado y embalaje a agencia Shalom.'
+    : '📦 Se agregará <strong>S/ ' + reglasCobro.trasladoProvincia + '</strong> por traslado y embalaje a agencia Shalom.';
   document.getElementById('btnEnviarTexto').textContent = 'Finalizar compra';
   const recargoFila = document.getElementById('formRecargoFila');
   const recargoVal = document.getElementById('formRecargoVal');
