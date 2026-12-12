@@ -197,11 +197,59 @@
   }
 
   /* ---------------------------------------------------------
+     4B. GORRO NAVIDEÑO sobre la Z del logo (12-12-2026)
+     Solo en el logo del header. Se apaga solo después del
+     31-12-2026. Para otro año: cambiar GORRO_HASTA.
+     Medidas en proporción al ancho del logo:
+       x, y = esquina del gorro · w = ancho del gorro
+     --------------------------------------------------------- */
+  var GORRO_HASTA = new Date(2027, 0, 1);
+
+  function gorroNavidad() {
+    if (new Date() >= GORRO_HASTA) return;
+    var logo = document.querySelector('header .logo');
+    if (!logo) return;
+    var imgs = [].slice.call(logo.querySelectorAll('img'));
+    if (!imgs.length) return;
+
+    var gorro = document.createElement('img');
+    gorro.src = '/img/gorro-navidad.png';
+    gorro.alt = '';
+    gorro.setAttribute('aria-hidden', 'true');
+    gorro.style.cssText = 'position:absolute;height:auto;max-width:none;margin:0;' +
+      'pointer-events:none;transform:rotate(10deg);display:none';
+    if (getComputedStyle(logo).position === 'static') logo.style.position = 'relative';
+    logo.appendChild(gorro);
+
+    function ubicar() {
+      /* El logo cambia según la pantalla: se usa el que esté visible. */
+      var base = imgs.filter(function (i) { return i.offsetWidth > 0; })[0];
+      if (!base) { gorro.style.display = 'none'; return; }
+      var horizontal = /logo-zb-h/.test(base.src);
+      var m = horizontal ? { x: -0.045, y: -0.105, w: 0.25 }
+                         : { x: 0.10, y: -0.02, w: 0.48 };
+      var an = base.offsetWidth;
+      gorro.style.width = (an * m.w) + 'px';
+      gorro.style.left = (base.offsetLeft + an * m.x) + 'px';
+      gorro.style.top = (base.offsetTop + an * m.y) + 'px';
+      gorro.style.display = 'block';
+    }
+    ubicar();
+    window.addEventListener('resize', ubicar, { passive: true });
+    window.addEventListener('load', ubicar);
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(ubicar);
+      imgs.forEach(function (i) { ro.observe(i); });
+    }
+  }
+
+  /* ---------------------------------------------------------
      5. ARRANQUE
      --------------------------------------------------------- */
   function iniciar() {
     inyectarEstilos();
     barraCompraFicha();
+    gorroNavidad();
     /* asistente.js crea su botón al cargar; se espera un tic
        para que exista antes de engancharlo. */
     setTimeout(ocultarAsistenteConPaneles, 0);
