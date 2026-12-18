@@ -350,13 +350,14 @@
   }
 
   /* ---------------------------------------------------------
-     4D. MENÚ QUE SE DESVANECE AL BAJAR (17-12-2026)
-     Solo en la página principal. Al bajar, el header (menú y
-     buscador) se desvanece y deja la pantalla a los productos; apenas el cliente
-     sube un poco, vuelve (con el carrito y el buscador).
-     No se esconde si: está arriba del todo, el cliente está
-     escribiendo en el buscador, tiene el mouse encima o hay un
-     menú/panel abierto.
+     4D. MENÚ QUE SE DESVANECE AL DESLIZAR (17-12-2026)
+     Solo en la página principal. El header (menú y buscador)
+     se va apagando al mismo ritmo en que el cliente desliza:
+     bajar un poco lo apaga un poco; bajar lo que mide el
+     header lo apaga del todo. Al subir vuelve igual, poco a
+     poco. Arriba del todo siempre se ve entero.
+     Se queda entero si el cliente está escribiendo en el
+     buscador o tiene un menú/panel abierto.
      --------------------------------------------------------- */
   function menuSeEsconde() {
     if (!document.querySelector('.zb-inicio')) return;
@@ -366,37 +367,37 @@
 
     var st = document.createElement('style');
     st.id = 'zb-menu-esconde-css';
-    st.textContent =
-      'header.zbmenu{transition:opacity .3s ease,transform .35s cubic-bezier(.4,0,.2,1),' +
-      'box-shadow var(--t-slow,.3s),background var(--t-slow,.3s),border-color var(--t-slow,.3s)}' +
-      'header.zbmenu.zbmenu-oculto{opacity:0;transform:translateY(-100%);box-shadow:none;pointer-events:none}' +
-      '@media (prefers-reduced-motion:reduce){header.zbmenu{transition:none}}';
+    st.textContent = 'header.zbmenu.zbmenu-oculto{pointer-events:none;box-shadow:none}';
     document.head.appendChild(st);
     header.classList.add('zbmenu');
 
-    var ultimoY = window.scrollY, pendiente = false;
-    function puedeEsconderse() {
-      return !header.matches(':focus-within') &&
-        !header.matches(':hover') &&
-        !header.classList.contains('buscando') &&
-        !document.querySelector('.overlay.open');
+    var visible = 1, ultimoY = window.scrollY, pendiente = false;
+    function debeQuedarse() {
+      return header.matches(':focus-within') ||
+        header.classList.contains('buscando') ||
+        !!document.querySelector('.overlay.open');
+    }
+    function pintar() {
+      header.style.opacity = visible >= 1 ? '' : visible.toFixed(3);
+      header.classList.toggle('zbmenu-oculto', visible < 0.15);
     }
     function revisar() {
       pendiente = false;
-      var y = window.scrollY, d = y - ultimoY;
-      var arriba = 8;  // se desvanece apenas empieza a deslizar
-      if (y < arriba) header.classList.remove('zbmenu-oculto');
-      else if (d > 2 && puedeEsconderse()) header.classList.add('zbmenu-oculto');
-      else if (d < -6) header.classList.remove('zbmenu-oculto');
-      if (Math.abs(d) > 6 || y < arriba) ultimoY = y;
+      var y = Math.max(0, window.scrollY), d = y - ultimoY;
+      ultimoY = y;
+      var tramo = header.offsetHeight || 76;   // distancia para apagarse del todo
+      if (debeQuedarse()) visible = 1;
+      else visible = Math.max(0, Math.min(1, visible - d / tramo));
+      /* Arriba del todo: entero, y se apaga a la par con los
+         primeros píxeles de deslizamiento. */
+      if (y < tramo) visible = Math.max(visible, 1 - y / tramo);
+      pintar();
     }
     window.addEventListener('scroll', function () {
       if (!pendiente) { pendiente = true; requestAnimationFrame(revisar); }
     }, { passive: true });
     /* Si el cliente toca el buscador o el menú, el header vuelve. */
-    header.addEventListener('focusin', function () {
-      header.classList.remove('zbmenu-oculto');
-    });
+    header.addEventListener('focusin', function () { visible = 1; pintar(); });
   }
 
   /* ---------------------------------------------------------
