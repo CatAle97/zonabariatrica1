@@ -244,12 +244,122 @@
   }
 
   /* ---------------------------------------------------------
+     4C. GUIRNALDA NAVIDEÑA bajo el header (17-12-2026)
+     Solo en la página principal (la que tiene .zb-inicio).
+     Cuelga del borde inferior del header, de lado a lado, y
+     viaja con él al hacer scroll (el header ya es sticky).
+     Un espaciador del mismo alto la separa del contenido, así
+     no tapa el título ni el banner al cargar.
+     Se arma con 2 piezas: el centro (con el moño) y un tramo
+     de ramas que se repite hacia los lados según el ancho de
+     la pantalla. Las luces parpadean suave encima.
+     Se apaga sola después del 31-12-2026: cambiar GUIRNALDA_HASTA.
+     --------------------------------------------------------- */
+  var GUIRNALDA_HASTA = new Date(2027, 0, 1);
+  /* Proporciones de las piezas (ancho / alto) y del borde
+     difuminado con que se superponen. */
+  var G_CENTRO = 1038 / 192, G_TRAMO = 797 / 192, G_SOLAPE = 40 / 192;
+  /* Luces: [x %, y %] dentro de cada pieza. */
+  var LUCES_CENTRO = [[160,78],[161,218],[372,180],[496,126],[503,262],[684,170],
+    [803,134],[797,263],[1201,132],[1299,182],[1511,127],[1542,267],[1636,186],
+    [1890,227],[1898,87]].map(function (p) { return [p[0] / 20, p[1] / 3.7]; });
+  var LUCES_TRAMO = [[104,182],[316,127],[347,267],[441,186],[695,227],[703,87],
+    [865,78],[866,218],[1077,180],[1201,126],[1208,262],[1389,170]]
+    .map(function (p) { return [p[0] / 15.35, p[1] / 3.7]; });
+
+  var CSS_GUIRNALDA = [
+    ':root{--zbg-h:92px}',
+    '@media (max-width:1024px){:root{--zbg-h:72px}}',
+    '@media (max-width:640px){:root{--zbg-h:50px}}',
+    '.zbg{position:absolute;left:0;right:0;top:100%;height:var(--zbg-h);',
+    '  overflow:hidden;pointer-events:none;z-index:1}',
+    '.zbg-fila{position:absolute;top:0;left:50%;transform:translateX(-50%);',
+    '  display:flex;height:100%}',
+    '.zbg-pieza{position:relative;flex:none;height:100%;',
+    '  background:no-repeat 0 0/100% 100%}',
+    '.zbg-pieza+.zbg-pieza{margin-left:calc(var(--zbg-h) * -' + G_SOLAPE.toFixed(4) + ')}',
+    '.zbg-centro{width:calc(var(--zbg-h) * ' + G_CENTRO.toFixed(4) + ');',
+    '  background-image:url(/img/guirnalda-centro.webp)}',
+    '.zbg-tramo{width:calc(var(--zbg-h) * ' + G_TRAMO.toFixed(4) + ');',
+    '  background-image:url(/img/guirnalda-tramo.webp)}',
+    '.zbg-luz{position:absolute;width:calc(var(--zbg-h) * .32);aspect-ratio:1;',
+    '  transform:translate(-50%,-50%);border-radius:50%;mix-blend-mode:screen;',
+    '  background:radial-gradient(circle,rgba(255,244,190,.95) 0,rgba(255,206,90,.55) 32%,rgba(255,190,60,0) 70%);',
+    '  opacity:.3;animation:zbgBrillo 2.8s ease-in-out infinite alternate}',
+    '.zbg-luz:nth-child(2n){animation-delay:-1.4s}',
+    '.zbg-luz:nth-child(3n){animation-duration:3.4s}',
+    '@keyframes zbgBrillo{from{opacity:.2}to{opacity:.95}}',
+    '.zbg-espacio{height:var(--zbg-h)}',
+    '@media (prefers-reduced-motion:reduce){.zbg-luz{animation:none;opacity:.6}}'
+  ].join('\n');
+
+  function guirnaldaNavidad() {
+    if (new Date() >= GUIRNALDA_HASTA) return;
+    if (!document.querySelector('.zb-inicio')) return;
+    /* Hay otro <header> antes (el del checkout): se usa el que
+       tiene .header-inner. */
+    var interior = document.querySelector('header > .header-inner');
+    var header = interior && interior.parentElement;
+    if (!header || header.querySelector('.zbg')) return;
+
+    var st = document.createElement('style');
+    st.id = 'zb-guirnalda-css';
+    st.textContent = CSS_GUIRNALDA;
+    document.head.appendChild(st);
+
+    function pieza(clase, luces) {
+      var p = document.createElement('span');
+      p.className = 'zbg-pieza ' + clase;
+      luces.forEach(function (l) {
+        var luz = document.createElement('span');
+        luz.className = 'zbg-luz';
+        luz.style.left = l[0] + '%';
+        luz.style.top = l[1] + '%';
+        p.appendChild(luz);
+      });
+      return p;
+    }
+
+    var caja = document.createElement('div');
+    caja.className = 'zbg';
+    caja.setAttribute('aria-hidden', 'true');
+    var fila = document.createElement('div');
+    fila.className = 'zbg-fila';
+    caja.appendChild(fila);
+    header.appendChild(caja);
+
+    var espacio = document.createElement('div');
+    espacio.className = 'zbg-espacio';
+    espacio.setAttribute('aria-hidden', 'true');
+    header.parentNode.insertBefore(espacio, header.nextSibling);
+
+    /* Cuántos tramos hacen falta a cada lado del moño para
+       cubrir la pantalla. Solo se rehace si cambia el número. */
+    var tramosActuales = -1;
+    function armar() {
+      var h = caja.offsetHeight || 92;
+      var paso = h * (G_TRAMO - G_SOLAPE);
+      var lado = (window.innerWidth - h * G_CENTRO) / 2;
+      var n = Math.max(1, Math.ceil(lado / paso) + 1);
+      if (n === tramosActuales) return;
+      tramosActuales = n;
+      fila.innerHTML = '';
+      for (var i = 0; i < n; i++) fila.appendChild(pieza('zbg-tramo', LUCES_TRAMO));
+      fila.appendChild(pieza('zbg-centro', LUCES_CENTRO));
+      for (var j = 0; j < n; j++) fila.appendChild(pieza('zbg-tramo', LUCES_TRAMO));
+    }
+    armar();
+    window.addEventListener('resize', armar, { passive: true });
+  }
+
+  /* ---------------------------------------------------------
      5. ARRANQUE
      --------------------------------------------------------- */
   function iniciar() {
     inyectarEstilos();
     barraCompraFicha();
     gorroNavidad();
+    guirnaldaNavidad();
     /* asistente.js crea su botón al cargar; se espera un tic
        para que exista antes de engancharlo. */
     setTimeout(ocultarAsistenteConPaneles, 0);
