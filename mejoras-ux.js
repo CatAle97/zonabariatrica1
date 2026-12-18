@@ -247,9 +247,9 @@
      4C. GUIRNALDA NAVIDEÑA arriba del todo (17-12-2026)
      Solo en la página principal (la que tiene .zb-inicio).
      Ocupa el lugar de la franja azul oscura (.topbar), que se
-     oculta mientras dure la guirnalda, de lado a lado. Al
-     bajar se desvanece y se va con la página; vuelve al subir
-     hasta arriba.
+     oculta mientras dure la guirnalda, de lado a lado. Se
+     queda fija arriba al bajar; el header se acomoda justo
+     debajo de ella (y es el header el que se desvanece, ver 4D).
      Se arma con 2 piezas: el centro (con el moño) y un tramo
      de ramas que se repite hacia los lados según el ancho de
      la pantalla. Las luces parpadean suave encima.
@@ -271,7 +271,8 @@
     ':root{--zbg-h:92px}',
     '@media (max-width:1024px){:root{--zbg-h:72px}}',
     '@media (max-width:640px){:root{--zbg-h:50px}}',
-    '.zbg{position:relative;height:var(--zbg-h);overflow:hidden;pointer-events:none}',
+    '.zbg{position:sticky;top:0;z-index:101;height:var(--zbg-h);overflow:hidden;pointer-events:none;background:var(--surface,#fff)}',
+    'header.zbg-bajo{top:var(--zbg-h)}',
     '.topbar{display:none!important}',
     '.zbg-fila{position:absolute;top:0;left:50%;transform:translateX(-50%);',
     '  display:flex;height:100%}',
@@ -327,6 +328,7 @@
     fila.className = 'zbg-fila';
     caja.appendChild(fila);
     antes.parentNode.insertBefore(caja, antes);
+    header.classList.add('zbg-bajo');
 
     /* Cuántos tramos hacen falta a cada lado del moño para
        cubrir la pantalla. Solo se rehace si cambia el número. */
@@ -345,26 +347,12 @@
     }
     armar();
     window.addEventListener('resize', armar, { passive: true });
-
-    /* Se desvanece mientras se baja: a la altura de la propia
-       guirnalda ya es invisible. */
-    var pendiente = false;
-    function desvanecer() {
-      pendiente = false;
-      var h = caja.offsetHeight || 1;
-      var o = Math.max(0, Math.min(1, 1 - window.scrollY / h));
-      caja.style.opacity = o.toFixed(2);
-    }
-    window.addEventListener('scroll', function () {
-      if (!pendiente) { pendiente = true; requestAnimationFrame(desvanecer); }
-    }, { passive: true });
-    desvanecer();
   }
 
   /* ---------------------------------------------------------
-     4D. MENÚ QUE SE ESCONDE AL BAJAR (17-12-2026)
-     Solo en la página principal. Al bajar, el header se sube
-     y deja toda la pantalla a los productos; apenas el cliente
+     4D. MENÚ QUE SE DESVANECE AL BAJAR (17-12-2026)
+     Solo en la página principal. Al bajar, el header (menú y
+     buscador) se desvanece y deja la pantalla a los productos; apenas el cliente
      sube un poco, vuelve (con el carrito y el buscador).
      No se esconde si: está arriba del todo, el cliente está
      escribiendo en el buscador, tiene el mouse encima o hay un
@@ -379,9 +367,9 @@
     var st = document.createElement('style');
     st.id = 'zb-menu-esconde-css';
     st.textContent =
-      'header.zbmenu{transition:transform .35s cubic-bezier(.4,0,.2,1),' +
+      'header.zbmenu{transition:opacity .3s ease,transform .35s cubic-bezier(.4,0,.2,1),' +
       'box-shadow var(--t-slow,.3s),background var(--t-slow,.3s),border-color var(--t-slow,.3s)}' +
-      'header.zbmenu.zbmenu-oculto{transform:translateY(-100%);box-shadow:none}' +
+      'header.zbmenu.zbmenu-oculto{opacity:0;transform:translateY(-100%);box-shadow:none;pointer-events:none}' +
       '@media (prefers-reduced-motion:reduce){header.zbmenu{transition:none}}';
     document.head.appendChild(st);
     header.classList.add('zbmenu');
@@ -396,9 +384,9 @@
     function revisar() {
       pendiente = false;
       var y = window.scrollY, d = y - ultimoY;
-      var arriba = header.offsetHeight + 120;
+      var arriba = 8;  // se desvanece apenas empieza a deslizar
       if (y < arriba) header.classList.remove('zbmenu-oculto');
-      else if (d > 6 && puedeEsconderse()) header.classList.add('zbmenu-oculto');
+      else if (d > 2 && puedeEsconderse()) header.classList.add('zbmenu-oculto');
       else if (d < -6) header.classList.remove('zbmenu-oculto');
       if (Math.abs(d) > 6 || y < arriba) ultimoY = y;
     }
