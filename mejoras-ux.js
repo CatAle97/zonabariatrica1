@@ -354,8 +354,9 @@
      Solo en la página principal. El header (menú y buscador)
      se va apagando al mismo ritmo en que el cliente desliza:
      bajar un poco lo apaga un poco; bajar lo que mide el
-     header lo apaga del todo. Al subir vuelve igual, poco a
-     poco. Arriba del todo siempre se ve entero.
+     header lo apaga del todo. Al regresar es el espejo: vuelve
+     a aparecer en el mismo tramo, poco a poco, al llegar
+     arriba del todo.
      Se queda entero si el cliente está escribiendo en el
      buscador o tiene un menú/panel abierto.
      --------------------------------------------------------- */
@@ -371,7 +372,7 @@
     document.head.appendChild(st);
     header.classList.add('zbmenu');
 
-    var visible = 1, ultimoY = window.scrollY, pendiente = false;
+    var visible = 1, pendiente = false;
     function debeQuedarse() {
       return header.matches(':focus-within') ||
         header.classList.contains('buscando') ||
@@ -383,14 +384,11 @@
     }
     function revisar() {
       pendiente = false;
-      var y = Math.max(0, window.scrollY), d = y - ultimoY;
-      ultimoY = y;
+      var y = Math.max(0, window.scrollY);
       var tramo = header.offsetHeight || 76;   // distancia para apagarse del todo
-      if (debeQuedarse()) visible = 1;
-      else visible = Math.max(0, Math.min(1, visible - d / tramo));
-      /* Arriba del todo: entero, y se apaga a la par con los
-         primeros píxeles de deslizamiento. */
-      if (y < tramo) visible = Math.max(visible, 1 - y / tramo);
+      /* Depende solo de dónde está la página: igual al bajar
+         que al regresar. */
+      visible = debeQuedarse() ? 1 : Math.max(0, Math.min(1, 1 - y / tramo));
       pintar();
     }
     window.addEventListener('scroll', function () {
