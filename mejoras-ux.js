@@ -286,9 +286,9 @@
     '.zbg-luz{position:absolute;width:calc(var(--zbg-h) * .32);aspect-ratio:1;',
     '  transform:translate(-50%,-50%);border-radius:50%;mix-blend-mode:screen;',
     '  background:radial-gradient(circle,rgba(255,244,190,.95) 0,rgba(255,206,90,.55) 32%,rgba(255,190,60,0) 70%);',
-    '  opacity:.3;animation:zbgBrillo 2.8s ease-in-out infinite alternate}',
-    '.zbg-luz:nth-child(2n){animation-delay:-1.4s}',
-    '.zbg-luz:nth-child(3n){animation-duration:3.4s}',
+    '  opacity:.3;animation:zbgBrillo 1.6s ease-in-out infinite alternate}',
+    '.zbg-luz:nth-child(2n){animation-delay:-.8s}',
+    '.zbg-luz:nth-child(3n){animation-duration:2s}',
     '@keyframes zbgBrillo{from{opacity:.2}to{opacity:.95}}',
     '@media (prefers-reduced-motion:reduce){.zbg-luz{animation:none;opacity:.6}}'
   ].join('\n');
