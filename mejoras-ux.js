@@ -244,12 +244,12 @@
   }
 
   /* ---------------------------------------------------------
-     4C. GUIRNALDA NAVIDEÑA bajo el header (17-12-2026)
+     4C. GUIRNALDA NAVIDEÑA arriba del todo (17-12-2026)
      Solo en la página principal (la que tiene .zb-inicio).
-     Cuelga del borde inferior del header, de lado a lado, y
-     viaja con él al hacer scroll (el header ya es sticky).
-     Un espaciador del mismo alto la separa del contenido, así
-     no tapa el título ni el banner al cargar.
+     Ocupa el lugar de la franja azul oscura (.topbar), que se
+     oculta mientras dure la guirnalda, de lado a lado. Al
+     bajar se desvanece y se va con la página; vuelve al subir
+     hasta arriba.
      Se arma con 2 piezas: el centro (con el moño) y un tramo
      de ramas que se repite hacia los lados según el ancho de
      la pantalla. Las luces parpadean suave encima.
@@ -271,8 +271,8 @@
     ':root{--zbg-h:92px}',
     '@media (max-width:1024px){:root{--zbg-h:72px}}',
     '@media (max-width:640px){:root{--zbg-h:50px}}',
-    '.zbg{position:absolute;left:0;right:0;top:100%;height:var(--zbg-h);',
-    '  overflow:hidden;pointer-events:none;z-index:1}',
+    '.zbg{position:relative;height:var(--zbg-h);overflow:hidden;pointer-events:none}',
+    '.topbar{display:none!important}',
     '.zbg-fila{position:absolute;top:0;left:50%;transform:translateX(-50%);',
     '  display:flex;height:100%}',
     '.zbg-pieza{position:relative;flex:none;height:100%;',
@@ -289,7 +289,6 @@
     '.zbg-luz:nth-child(2n){animation-delay:-1.4s}',
     '.zbg-luz:nth-child(3n){animation-duration:3.4s}',
     '@keyframes zbgBrillo{from{opacity:.2}to{opacity:.95}}',
-    '.zbg-espacio{height:var(--zbg-h)}',
     '@media (prefers-reduced-motion:reduce){.zbg-luz{animation:none;opacity:.6}}'
   ].join('\n');
 
@@ -300,7 +299,8 @@
        tiene .header-inner. */
     var interior = document.querySelector('header > .header-inner');
     var header = interior && interior.parentElement;
-    if (!header || header.querySelector('.zbg')) return;
+    if (!header || document.querySelector('.zbg')) return;
+    var antes = document.querySelector('.topbar') || header;
 
     var st = document.createElement('style');
     st.id = 'zb-guirnalda-css';
@@ -326,12 +326,7 @@
     var fila = document.createElement('div');
     fila.className = 'zbg-fila';
     caja.appendChild(fila);
-    header.appendChild(caja);
-
-    var espacio = document.createElement('div');
-    espacio.className = 'zbg-espacio';
-    espacio.setAttribute('aria-hidden', 'true');
-    header.parentNode.insertBefore(espacio, header.nextSibling);
+    antes.parentNode.insertBefore(caja, antes);
 
     /* Cuántos tramos hacen falta a cada lado del moño para
        cubrir la pantalla. Solo se rehace si cambia el número. */
@@ -350,6 +345,70 @@
     }
     armar();
     window.addEventListener('resize', armar, { passive: true });
+
+    /* Se desvanece mientras se baja: a la altura de la propia
+       guirnalda ya es invisible. */
+    var pendiente = false;
+    function desvanecer() {
+      pendiente = false;
+      var h = caja.offsetHeight || 1;
+      var o = Math.max(0, Math.min(1, 1 - window.scrollY / h));
+      caja.style.opacity = o.toFixed(2);
+    }
+    window.addEventListener('scroll', function () {
+      if (!pendiente) { pendiente = true; requestAnimationFrame(desvanecer); }
+    }, { passive: true });
+    desvanecer();
+  }
+
+  /* ---------------------------------------------------------
+     4D. MENÚ QUE SE ESCONDE AL BAJAR (17-12-2026)
+     Solo en la página principal. Al bajar, el header se sube
+     y deja toda la pantalla a los productos; apenas el cliente
+     sube un poco, vuelve (con el carrito y el buscador).
+     No se esconde si: está arriba del todo, el cliente está
+     escribiendo en el buscador, tiene el mouse encima o hay un
+     menú/panel abierto.
+     --------------------------------------------------------- */
+  function menuSeEsconde() {
+    if (!document.querySelector('.zb-inicio')) return;
+    var interior = document.querySelector('header > .header-inner');
+    var header = interior && interior.parentElement;
+    if (!header) return;
+
+    var st = document.createElement('style');
+    st.id = 'zb-menu-esconde-css';
+    st.textContent =
+      'header.zbmenu{transition:transform .35s cubic-bezier(.4,0,.2,1),' +
+      'box-shadow var(--t-slow,.3s),background var(--t-slow,.3s),border-color var(--t-slow,.3s)}' +
+      'header.zbmenu.zbmenu-oculto{transform:translateY(-100%);box-shadow:none}' +
+      '@media (prefers-reduced-motion:reduce){header.zbmenu{transition:none}}';
+    document.head.appendChild(st);
+    header.classList.add('zbmenu');
+
+    var ultimoY = window.scrollY, pendiente = false;
+    function puedeEsconderse() {
+      return !header.matches(':focus-within') &&
+        !header.matches(':hover') &&
+        !header.classList.contains('buscando') &&
+        !document.querySelector('.overlay.open');
+    }
+    function revisar() {
+      pendiente = false;
+      var y = window.scrollY, d = y - ultimoY;
+      var arriba = header.offsetHeight + 120;
+      if (y < arriba) header.classList.remove('zbmenu-oculto');
+      else if (d > 6 && puedeEsconderse()) header.classList.add('zbmenu-oculto');
+      else if (d < -6) header.classList.remove('zbmenu-oculto');
+      if (Math.abs(d) > 6 || y < arriba) ultimoY = y;
+    }
+    window.addEventListener('scroll', function () {
+      if (!pendiente) { pendiente = true; requestAnimationFrame(revisar); }
+    }, { passive: true });
+    /* Si el cliente toca el buscador o el menú, el header vuelve. */
+    header.addEventListener('focusin', function () {
+      header.classList.remove('zbmenu-oculto');
+    });
   }
 
   /* ---------------------------------------------------------
@@ -360,6 +419,7 @@
     barraCompraFicha();
     gorroNavidad();
     guirnaldaNavidad();
+    menuSeEsconde();
     /* asistente.js crea su botón al cargar; se espera un tic
        para que exista antes de engancharlo. */
     setTimeout(ocultarAsistenteConPaneles, 0);
