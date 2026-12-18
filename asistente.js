@@ -16,6 +16,12 @@
 (function () {
   'use strict';
 
+  /* INTERRUPTOR (17-12-2026): Zoe está apagada en toda la web.
+     Para volver a mostrarla, cambiar false por true. Todo lo
+     demás (respuestas, estilos, motor) queda intacto. */
+  var ZOE_ACTIVA = false;
+  if (!ZOE_ACTIVA) return;
+
   var WA = '51961841069';
 
   function wa(texto) {
