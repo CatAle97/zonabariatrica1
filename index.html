@@ -3703,6 +3703,8 @@ section[id], .productos-header { scroll-margin-top: 92px; }
    una sola fila). Por debajo de 1280px no cambia nada de lo anterior.
    ============================================================ */
 .logo-h { display: none; }
+/* Sin el símbolo ZB: solo el nombre (pedido 17-12-2026). */
+.logo .logo-zb { display: none; }
 .wa-texto-pc { display: none; }
 .menu-marcas { width: 220px; flex-direction: column; padding: var(--s-3); }
 .menu-marcas .mega-item { margin-left: 0; }
@@ -3721,7 +3723,7 @@ section[id], .productos-header { scroll-margin-top: 92px; }
 
   /* Izquierda: logo oficial */
   .logo { order: 1; }
-  .logo-h { display: block; width: 152px; height: auto; }
+  .logo-h { display: block; width: auto; height: 40px; }
   .logo-zb, .logo > div { display: none; }
 
   /* Centro: menú */
@@ -3974,7 +3976,7 @@ section[id], .productos-header { scroll-margin-top: 92px; }
   header.buscando .btn-lupa { display: none; }
 
   /* Logo oficial completo en lugar de "ZONA BARIÁT…" cortado. */
-  .logo-h { display: block; width: 118px; height: auto; }
+  .logo-h { display: block; width: auto; height: 31px; }
   .logo-zb, .logo > div { display: none !important; }
 
   /* "Mi cuenta" sigue en el menú lateral; en el header sobraba. */
@@ -4779,7 +4781,7 @@ src="https://www.facebook.com/tr?id=1281144750767995&ev=PageView&noscript=1"
     <button class="hamburger" onclick="abrirMenu()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <button class="btn-lupa" onclick="abrirBusquedaMovil()" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
     <div class="logo" onclick="filtrar('todos');window.scrollTo({top:0,behavior:'smooth'})">
-      <img src="img/logo-zb-h.png" alt="Zona Bariátrica" class="logo-h" width="152" height="40">
+      <img src="img/logo-zb-texto.png" alt="Zona Bariátrica" class="logo-h" width="82" height="40">
       <img src="img/logo-zb.png" alt="ZB" class="logo-zb">
       <div>
         <div class="logo-name">ZONA BARIÁTRICA</div>
