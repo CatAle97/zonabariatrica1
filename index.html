@@ -4295,6 +4295,8 @@ src="https://www.facebook.com/tr?id=1281144750767995&ev=PageView&noscript=1"
 <meta name="apple-mobile-web-app-title" content="Zona Bariátrica">
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
 <script src="/instalar-app.js" defer></script>
+<!-- Rediseño de portada (categorías, marcas, tarjetas, packs). Quitar esta línea vuelve al diseño anterior. -->
+<link rel="stylesheet" href="/zb-tienda.css">
 </head>
 <body>
 
@@ -4951,13 +4953,62 @@ src="https://www.facebook.com/tr?id=1281144750767995&ev=PageView&noscript=1"
      </div>
     </div>
     <script>
-    /* Duplica los logos para que la cinta gire sin corte. Las copias
-       no se leen ni se tabulan (solo son decorado del giro). */
+    /* MARCAS (17-12-2026): carrusel que avanza solo, despacio, y que
+       el cliente también puede deslizar con el dedo o el trackpad.
+       Se detiene mientras el cliente lo toca o pasa el mouse.
+       Los logos se duplican para que el giro no tenga corte (las
+       copias no se leen ni se tabulan).
+       Cada logo se dimensiona por su área, no por su alto: así un
+       logo cuadrado no se ve gigante junto a uno alargado. Los
+       archivos de imagen no se tocan. */
     (function(){
       var p = document.getElementById("zbMarcasPista"); if (!p) return;
-      Array.prototype.slice.call(p.children).forEach(function(b){
+      var originales = Array.prototype.slice.call(p.children);
+      originales.forEach(function(b){
         var c = b.cloneNode(true); c.setAttribute("aria-hidden","true"); c.tabIndex = -1; p.appendChild(c);
       });
+
+      function ajustarLogos(){
+        var caja = p.querySelector(".zb-marca"); if (!caja) return;
+        var cs = getComputedStyle(caja);
+        var anchoMax = caja.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        var altoMax = caja.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+        var area = anchoMax * altoMax * 0.42;          // misma "presencia" para todos
+        p.querySelectorAll(".zb-marca img").forEach(function(img){
+          var w = +img.getAttribute("width"), h = +img.getAttribute("height");
+          if (!w || !h) return;
+          var r = w / h, ancho = Math.sqrt(area * r), alto = ancho / r;
+          if (ancho > anchoMax) { ancho = anchoMax; alto = ancho / r; }
+          if (alto > altoMax) { alto = altoMax; ancho = alto * r; }
+          img.style.width = Math.round(ancho) + "px";
+          img.style.height = Math.round(alto) + "px";
+        });
+      }
+      ajustarLogos();
+      window.addEventListener("resize", ajustarLogos, { passive: true });
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var quieto = false, reanudar = null, ultimo = 0, resto = 0;
+      function pausar(){ quieto = true; clearTimeout(reanudar); }
+      function seguir(ms){ clearTimeout(reanudar); reanudar = setTimeout(function(){ quieto = false; }, ms || 0); }
+      p.addEventListener("pointerenter", function(e){ if (e.pointerType === "mouse") pausar(); });
+      p.addEventListener("pointerleave", function(e){ if (e.pointerType === "mouse") seguir(300); });
+      p.addEventListener("touchstart", pausar, { passive: true });
+      p.addEventListener("touchend", function(){ seguir(2500); }, { passive: true });
+      p.addEventListener("focusin", pausar);
+      p.addEventListener("focusout", function(){ seguir(1000); });
+      function paso(t){
+        var dt = ultimo ? Math.min(t - ultimo, 50) : 16; ultimo = t;
+        var mitad = p.scrollWidth / 2;
+        if (!quieto && mitad > p.clientWidth) {
+          resto += dt * 0.03;                       // ~30 px por segundo
+          var px = Math.floor(resto); resto -= px;
+          if (px) p.scrollLeft += px;
+          if (p.scrollLeft >= mitad) p.scrollLeft -= mitad;
+        }
+        requestAnimationFrame(paso);
+      }
+      requestAnimationFrame(paso);
     })();
     </script>
   </div>
@@ -6370,16 +6421,23 @@ function renderizar(f, sub) {
         titulo = 'Más vendidos';
         document.getElementById('productos-section').classList.add('modo-inicio');
         const lista = INICIO_DESTACADOS.map(id => productos.find(p => p.id === id)).filter(Boolean);
-        html += sec('', lista);
-        html += carouselSec('Packs Navidad', packsNavidad, 'inicio-navidad', true);
-        html += carouselSec('Packs con otras marcas', packsMixtos, 'inicio-mixtos', true);
-        /* Debajo de los más vendidos, el resto por categoría en filas
-           deslizables, en el orden que pidió Roberto (23-10-2026). */
+        /* zb-masvendidos: muestra la etiqueta "Más vendido" (zb-tienda.css). */
+        html += sec('', lista).replace('<div class="grid">', '<div class="grid zb-masvendidos">');
+        /* PACKS RECOMENDADOS (17-12-2026): todos los packs del catálogo en
+           una sola fila, con tarjeta propia (foto, qué incluye, precio y
+           ahorro real). Reemplaza a "Packs Navidad", "Packs con otras
+           marcas" y a la fila "Packs" de abajo, para no repetirlos. */
+        html += packsRecomendadosHTML(packsNavidad.concat(packsMixtos, packsOtros));
+        /* NOVEDADES: solo aparece si algún producto tiene nuevo:true en
+           zb-catalogo.js. Hoy ninguno lo tiene, así que no se muestra. */
         const fila = (tit, lista, key) => carouselSec(tit, lista.filter(p => !esAgotado(p)).concat(lista.filter(esAgotado)), key, true);
+        html += fila('Novedades', productos.filter(p => p.nuevo), 'inicio-nuevos');
+        /* TODOS LOS PRODUCTOS: el resto por categoría en filas deslizables,
+           en el orden que pidió Roberto (23-10-2026). */
+        html += '<h2 class="zb-todos-head">Todos los productos</h2>';
         html += fila('Ofertas', productos.filter(p => p.cat === 'oferta'), 'inicio-ofertas');
         html += fila('Proteínas', productos.filter(p => p.cat === 'proteina' && p.tipo !== 'pack'), 'inicio-prot');
         html += fila('Vitaminas', productos.filter(p => p.cat === 'vitaminas'), 'inicio-vit');
-        html += fila('Packs', packsOtros, 'inicio-packs');
         html += fila('Fibra y Colágeno', productos.filter(p => p.cat === 'colageno' && p.tipo !== 'pack'), 'inicio-col');
         html += `<div class="ver-todo-wrap"><button class="ver-todo-btn" type="button" onclick="verCatalogoCompleto()">Ver todos los suplementos (${productos.length})</button></div>`;
         break;
@@ -6489,6 +6547,64 @@ function carouselSec(titulo, lista, key, sinBucle) {
   </div>`;
 }
 
+/* ============================================================
+   PACKS RECOMENDADOS (17-12-2026) — tarjeta propia para packs.
+   Todo sale de zb-catalogo.js: foto, nombre, "incluye", precio,
+   precio normal (precioN) y ahorro. El ahorro solo se muestra si
+   el pack lo tiene configurado. Los botones usan las mismas
+   funciones que el resto de la tienda (abrirModal, carrito).
+   ============================================================ */
+function escZB(t) {
+  return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+}
+function packCardHTML(p) {
+  if (p.navidad && esAgotado(p)) return '';   // igual que cardHTML
+  const consultar = sinPrecio(p);
+  const items = String(p.incluye || '').split(' · ').map(s => s.trim()).filter(Boolean);
+  /* Las líneas de sabor ("Sabores a elección: …") se muestran tal cual;
+     solo se limita a 5 líneas para que todas las tarjetas midan parecido. */
+  const MAX = 5;
+  const visibles = items.slice(0, MAX);
+  const extra = items.length - visibles.length;
+  const ahorro = (!consultar && p.ahorro > 0) ? p.ahorro : 0;
+  return `<div class="zbp-card">
+    ${ahorro ? `<span class="zbp-ahorro">Ahorras S/ ${ahorro}</span>` : ''}
+    ${esAgotado(p) ? `<span class="zbp-ahorro" style="background:var(--warning)">Agotado</span>` : ''}
+    <img class="zbp-img" src="${p.img}" alt="${escZB(p.nombre)}" loading="lazy" decoding="async"
+      onerror="this.style.background='#e8eeff'" onclick="abrirModal('${p.id}')">
+    <div class="zbp-body">
+      <span class="zbp-marca">${escZB(p.marca)}</span>
+      <div class="zbp-nombre" onclick="abrirModal('${p.id}')">${escZB(p.nombre)}</div>
+      ${visibles.length ? `<div class="zbp-incluye-tit">Incluye</div>
+      <ul class="zbp-incluye">${visibles.map(i => `<li>${escZB(i)}</li>`).join('')}${extra > 0 ? `<li class="zbp-mas">y ${extra} más</li>` : ''}</ul>` : ''}
+      <div class="zbp-precio">
+        ${consultar
+          ? `<span class="zbp-consultar">${textoSinPrecio(p)}</span>`
+          : `<strong>S/ ${p.precio}</strong>${p.precioN ? `<s>S/ ${p.precioN}</s>` : ''}`}
+      </div>
+      <div class="zbp-btns card-btns">
+        <button class="btn-ver-sm" onclick="abrirModal('${p.id}')">${__('btn_ver')}</button>
+        ${consultar
+          ? `<button class="btn-agregar btn-consultar" onclick="consultarPrecio('${p.id}',event)">${esProximo(p) || esAgotado(p) ? 'Avísame' : 'Consultar'}</button>`
+          : `<button class="btn-agregar" onclick="agregarACotizacion('${p.id}',true)">+ ${__('btn_agregar')}</button>`}
+      </div>
+    </div>
+  </div>`;
+}
+function packsRecomendadosHTML(lista) {
+  const cards = lista.filter(p => !esAgotado(p)).concat(lista.filter(esAgotado)).map(packCardHTML).join('');
+  if (!cards) return '';
+  const id = 'car-inicio-packs';
+  return `<div class="zbp">
+    <div class="zbp-head"><h2>Packs recomendados</h2><p>Combinaciones listas, con ahorro frente a comprar por separado.</p></div>
+    <div class="carousel-wrap">
+      <button class="carousel-btn prev" id="${id}-prev" onclick="moverCarousel('${id}',-1)" aria-label="Anterior"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+      <div class="carousel" id="${id}" data-inf="false">${cards}</div>
+      <button class="carousel-btn next" id="${id}-next" onclick="moverCarousel('${id}',1)" aria-label="Siguiente"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+    </div>
+  </div>`;
+}
+
 function actualizarFlechas(el) {
   const btnPrev = document.getElementById(el.id + '-prev');
   const btnNext = document.getElementById(el.id + '-next');
@@ -6521,7 +6637,7 @@ function moverCarousel(id, dir) {
   if (!el) return;
   if (el._animating) return;
 
-  const card = el.querySelector('.card');
+  const card = el.querySelector('.card, .zbp-card');
   const cardW = (card ? card.offsetWidth : 234) + 14;
   const paso = cardW * 2;
 
@@ -6799,6 +6915,7 @@ function cardHTML(p) {
       ${pack ? `<span class="badge-pack">${__('pack_ahorra')} S/ ${p.ahorro}</span>` : ''}
       ${esProximo(p) ? `<span class="badge-proximo">Próximamente</span>` : ''}
       ${esAgotado(p) ? `<span class="badge-proximo">Agotado</span>` : ''}
+      ${p.nuevo ? `<span class="badge-nuevo">Nuevo</span>` : ''}
       <div class="nombre" onclick="abrirModal('${p.id}')" style="cursor:pointer">${p.nombre}</div>
       ${badgesEtapaHTML(p, 2)}
       <span class="marca${p.marcaTipo==='lvl'?' lvl':''}">${p.marca}</span>
